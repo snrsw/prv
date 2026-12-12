@@ -761,8 +761,8 @@ export function App() {
           >
             ?
           </button>
-          {/* Mirrors the file-tree toggle at the left end: opens or closes the
-              side pane on the tab last used. */}
+          {/* The counterpart of the file-tree toggle at the left end: opens or
+              closes the side pane on the tab last used. */}
           <button
             type="button"
             className="sidebar-toggle"
@@ -958,10 +958,28 @@ function SidePaneIcon({ open }: { open: boolean }) {
   );
 }
 
+/**
+ * The file-tree toggle: a small directory tree — a root folder with two
+ * entries hanging off its trunk — drawn in the same stroke style as the
+ * side-pane icon, so the pair reads as a set.
+ */
 function SidebarIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-      <path d="M2 2h12v12H2V2zm1 1v10h4V3H3zm5 0v10h5V3H8z" />
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="1.75" y="1.75" width="5" height="3.5" rx="1" />
+      <path d="M4.25 5.25v7.25h3.5M4.25 8.25h3.5" />
+      <rect x="8.25" y="6.75" width="6" height="3" rx="1" />
+      <rect x="8.25" y="11" width="6" height="3" rx="1" />
     </svg>
   );
 }
