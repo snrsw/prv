@@ -1,27 +1,29 @@
 import type { ReviewSeverity } from "../../shared/comments";
 import type { LensPhase, ReviewRun } from "../useReview";
 import { ChatMessageList } from "./ChatMessageList";
+import { SparkleIcon } from "./icons";
 
 const PHASE_LABEL: Record<LensPhase, string> = {
   queued: "queued",
-  running: "running…",
+  running: "running",
   done: "done",
   error: "error",
   stopped: "stopped",
 };
 
-/** Chip order: worst first, matching how a reader triages. */
+/** Summary order: worst first, matching how a reader triages. */
 const SEVERITIES: ReviewSeverity[] = ["critical", "major", "minor", "info"];
 
 /**
- * Live status card for an agent review run: one row per lens (state pill +
- * recent activity, reusing the chat activity rendering), a run-level error
- * line, and the "Clear agent comments" action. After a reload, with no run in
- * flight, it degrades to the summary header. Visibility is owned by App.
+ * The Agent review bar above the diff: a flat toolbar row, not a card. It
+ * reads as a status line for the findings — the run state, a count per
+ * severity (each jumps to its first open finding), ↑/↓ that step through the
+ * open findings across files (#58), and Clear agent comments.
  *
- * The header doubles as the findings navigator (#58): per-severity chips
- * (each jumps to its first open finding), the open count (jumps to the first
- * open finding of any severity) and ↑/↓ that step through them across files.
+ * While a run is in flight, each lens adds one quiet line under the row with
+ * its state and latest activity; once the run ends those lines go, because
+ * the findings are the comment threads. Errors stay. Visibility is owned by
+ * App.
  */
 export function ReviewPanel({
   run,
@@ -31,7 +33,6 @@ export function ReviewPanel({
   onClear,
   onJump,
   onJumpToSeverity,
-  onJumpToFirst,
 }: {
   run: ReviewRun | null;
   openAgentCount: number;
@@ -40,23 +41,27 @@ export function ReviewPanel({
   onClear: () => void;
   onJump: (direction: 1 | -1) => void;
   onJumpToSeverity: (severity: ReviewSeverity) => void;
-  onJumpToFirst: () => void;
 }) {
+  const lenses = run ? Object.entries(run.lenses) : [];
+  const done = lenses.filter(([, l]) => l.phase !== "queued" && l.phase !== "running").length;
+  const lensErrors = lenses.filter(([, l]) => l.error);
+
   return (
-    <section className="review-card">
-      <header className="review-card-header">
-        <span className="review-card-title">Agent review</span>
-        {run?.running && <span className="review-card-running">running…</span>}
-        {run?.stopped && <span className="review-card-stopped">stopped</span>}
-        {openAgentCount > 0 && (
-          <button
-            type="button"
-            className="review-card-count"
-            title="Go to the first open finding"
-            onClick={onJumpToFirst}
-          >
-            {openAgentCount} open comment{openAgentCount === 1 ? "" : "s"}
-          </button>
+    <section className="review-bar" aria-label="Agent review">
+      <div className="review-bar-row">
+        <span className="review-bar-title">
+          <SparkleIcon />
+          Agent review
+        </span>
+        {run?.running && (
+          <span className="review-bar-status is-running">
+            <span className="review-bar-pulse" aria-hidden="true" />
+            Reviewing {done}/{lenses.length}
+          </span>
+        )}
+        {run?.stopped && <span className="review-bar-status">Stopped</span>}
+        {!run?.running && openAgentCount === 0 && (
+          <span className="review-bar-status">No open findings</span>
         )}
         {SEVERITIES.map((severity) => {
           const n = bySeverity[severity] ?? 0;
@@ -65,20 +70,21 @@ export function ReviewPanel({
             <button
               key={severity}
               type="button"
-              className={`review-severity-chip prv-severity prv-severity-${severity}`}
+              className="review-bar-severity"
               title={`Go to the first open ${severity} finding`}
               onClick={() => onJumpToSeverity(severity)}
             >
-              {n} {severity}
+              <span className={`review-bar-dot review-bar-dot-${severity}`} aria-hidden="true" />
+              <span className="review-bar-severity-n">{n}</span> {severity}
             </button>
           );
         })}
         {openAgentCount > 0 && (
-          <span className="file-change-nav" aria-label="Open findings">
+          <span className="review-bar-nav" aria-label="Open findings">
             <button
               type="button"
-              className="file-change-nav-btn"
-              title="Previous finding"
+              className="review-bar-btn"
+              title="Previous finding (p)"
               aria-label="Previous finding"
               onClick={() => onJump(-1)}
             >
@@ -86,8 +92,8 @@ export function ReviewPanel({
             </button>
             <button
               type="button"
-              className="file-change-nav-btn"
-              title="Next finding"
+              className="review-bar-btn"
+              title="Next finding (n)"
               aria-label="Next finding"
               onClick={() => onJump(1)}
             >
@@ -95,33 +101,44 @@ export function ReviewPanel({
             </button>
           </span>
         )}
-        <span className="review-card-spacer" />
+        <span className="review-bar-spacer" />
         {clearableCount > 0 && (
-          <button type="button" className="prv-thread-btn" onClick={onClear}>
-            Clear agent comments ({clearableCount})
+          <button
+            type="button"
+            className="review-bar-btn review-bar-clear"
+            title="Remove open agent findings that nobody has replied to"
+            onClick={onClear}
+          >
+            Clear {clearableCount}
           </button>
         )}
-      </header>
-      {run?.error && <div className="review-run-error">⚠ {run.error}</div>}
-      {run &&
-        Object.entries(run.lenses).map(([id, lens]) => (
-          <div className="review-lens" key={id}>
-            <span className="review-lens-name">{id}</span>
-            <span className={`review-lens-state review-lens-state-${lens.phase}`}>
-              {lens.phase === "done"
-                ? `${lens.findings} finding${lens.findings === 1 ? "" : "s"}`
-                : PHASE_LABEL[lens.phase]}
-            </span>
-            <div className="review-lens-activity">
-              {/* The log is progress: once a lens has finished, its findings
-                  are the comment threads and the pill counts them. */}
-              {(lens.phase === "queued" || lens.phase === "running") && (
-                <ChatMessageList messages={lens.activity} streaming={false} />
-              )}
-              {lens.error && <div className="review-lens-error">⚠ {lens.error}</div>}
+      </div>
+      {run?.error && <div className="review-bar-error">⚠ {run.error}</div>}
+      {run?.running &&
+        lenses.map(([id, lens]) => {
+          const last = lens.activity.at(-1);
+          return (
+            <div className="review-lens" key={id}>
+              <span className="review-lens-name">{id}</span>
+              <span className={`review-lens-state review-lens-state-${lens.phase}`}>
+                {lens.phase === "done"
+                  ? `${lens.findings} finding${lens.findings === 1 ? "" : "s"}`
+                  : PHASE_LABEL[lens.phase]}
+              </span>
+              <div className="review-lens-activity">
+                {/* Only the latest line: the lens's current step. */}
+                {lens.phase === "running" && last && (
+                  <ChatMessageList messages={[last]} streaming={false} />
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
+      {lensErrors.map(([id, lens]) => (
+        <div className="review-bar-error" key={id}>
+          ⚠ {id}: {lens.error}
+        </div>
+      ))}
     </section>
   );
 }

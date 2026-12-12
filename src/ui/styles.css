@@ -2406,51 +2406,140 @@ tr.prv-expand-clickable:hover .d2h-info {
 .review-card-title {
   font-weight: 600;
 }
-.review-card-running,
-.review-card-stopped {
+.review-card-running {
   color: var(--fg-subtle);
   font-style: italic;
   font-size: var(--fs-ui-sm);
 }
-.review-card-count {
-  background: var(--accent-subtle);
-  color: var(--accent-fg);
-  border: 0;
-  border-radius: 999px;
-  padding: 1px 8px;
-  font-size: var(--fs-ui-sm);
-  font-family: inherit;
-  cursor: pointer;
-}
-/* Severity chips reuse the thread badge look; as buttons they need the reset. */
-.review-severity-chip {
-  border: 0;
-  font-family: inherit;
-  cursor: pointer;
-}
-.review-card-count:hover,
-.review-severity-chip:hover {
-  filter: brightness(0.92);
-}
-.review-card-header .file-change-nav {
-  margin-left: 0;
-}
 .review-card-spacer {
   flex: 1;
 }
-.review-run-error {
-  color: var(--danger-fg);
+/* The Agent review bar: a flat status row above the diff, not a card. */
+.review-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--border-muted);
   font-size: var(--fs-ui-sm);
-  padding: var(--sp-2) var(--sp-3);
+  color: var(--fg-muted);
 }
+.review-bar-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  min-height: 28px;
+}
+.review-bar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--fg-default);
+}
+.review-bar-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-subtle);
+}
+.review-bar-status.is-running {
+  color: var(--accent-fg);
+}
+.review-bar-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: review-bar-pulse 1.2s ease-in-out infinite;
+}
+@keyframes review-bar-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-bar-pulse {
+    animation: none;
+  }
+}
+/* A severity count: a coloured dot and plain text, a link to its first finding. */
+.review-bar-severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  margin: 0 -6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.review-bar-severity:hover {
+  background: var(--canvas-subtle);
+  color: var(--fg-default);
+}
+.review-bar-severity-n {
+  font-weight: 600;
+  color: var(--fg-default);
+  font-variant-numeric: tabular-nums;
+}
+.review-bar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.review-bar-dot-critical {
+  background: var(--danger-emphasis);
+}
+.review-bar-dot-major {
+  background: var(--danger-fg);
+}
+.review-bar-dot-minor {
+  background: var(--attention-fg);
+}
+.review-bar-dot-info {
+  background: var(--accent-fg);
+}
+.review-bar-nav {
+  display: inline-flex;
+  gap: 2px;
+}
+.review-bar-btn {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  padding: 1px 7px;
+  font: inherit;
+  line-height: 20px;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.review-bar-btn:hover {
+  border-color: var(--border-muted);
+  background: var(--canvas-default);
+  color: var(--fg-default);
+}
+.review-bar-clear:hover {
+  color: var(--danger-fg);
+}
+.review-bar-spacer {
+  flex: 1;
+}
+.review-bar-error {
+  color: var(--danger-fg);
+  padding-left: 22px;
+}
+/* One quiet line per lens while a run is in flight, indented under the title. */
 .review-lens {
   display: flex;
   align-items: baseline;
   gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-}
-.review-lens + .review-lens {
-  border-top: 1px solid var(--border-muted);
+  padding-left: 22px;
+  min-height: 22px;
 }
 .review-lens-name {
   flex: none;
@@ -2461,37 +2550,23 @@ tr.prv-expand-clickable:hover .d2h-info {
 }
 .review-lens-state {
   flex: none;
-  border-radius: 999px;
-  padding: 1px 8px;
-  font-size: var(--fs-ui-sm);
+  width: 72px;
   white-space: nowrap;
-}
-.review-lens-state-queued,
-.review-lens-state-stopped {
-  background: var(--canvas-subtle);
   color: var(--fg-subtle);
 }
 .review-lens-state-running {
-  background: var(--accent-subtle);
   color: var(--accent-fg);
 }
 .review-lens-state-done {
-  background: var(--success-subtle);
   color: var(--success-fg);
 }
 .review-lens-state-error {
-  background: var(--danger-subtle);
   color: var(--danger-fg);
 }
 /* min-width lets .chat-activity-target's ellipsis work inside the row. */
 .review-lens-activity {
   flex: 1 1 auto;
   min-width: 0;
-}
-.review-lens-error {
-  color: var(--danger-fg);
-  font-size: var(--fs-ui-sm);
-  padding: 2px var(--sp-2);
 }
 
 /* ---- Finish review (batch) card ---- */
@@ -2629,24 +2704,6 @@ tr.prv-expand-clickable:hover .d2h-info {
 
 /* ---- Overview (change description) ---- */
 
-/* The one-line card above the diff. */
-.overview-strip {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-}
-.overview-strip-summary {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--fg-default);
-}
-.overview-strip-summary.is-empty {
-  color: var(--fg-subtle);
-}
 .overview-updated {
   color: var(--fg-subtle);
   font-size: var(--fs-ui-sm);

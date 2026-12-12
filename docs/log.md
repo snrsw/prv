@@ -2,6 +2,9 @@
 
 ## 2026-12-12
 
+- **Update**: [Change description](/concepts/change-description.md) — the one-line Overview card above the diff is gone; the side-pane icon and `o` open the Overview tab.
+- **Update**: [Review findings](/notation/review-findings.md) — Agent review is a flat bar, not a card: severity counts as dots, `Reviewing {done}/{total}`, one line per lens only while a run is in flight, and `Clear {n}`.
+
 - **Update**: [Review findings](/notation/review-findings.md) — each open finding's thread shows `↑ {n}/{total} ↓`, so stepping continues after the Agent review card has scrolled away.
 
 - **Update**: [Review findings](/notation/review-findings.md) — a lens row shows activity only while it runs; narration is cut to one sentence without code blocks, so the final report's findings JSON no longer fills the card.

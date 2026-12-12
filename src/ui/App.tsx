@@ -5,7 +5,7 @@ import { DiffPanel } from "./components/DiffPanel";
 import { BatchPanel } from "./components/BatchPanel";
 import { DiffStat } from "./components/DiffStat";
 import { ModePicker } from "./components/ModePicker";
-import { OverviewPane, OverviewStrip } from "./components/OverviewPanel";
+import { OverviewPane } from "./components/OverviewPanel";
 import { SidePane } from "./components/SidePane";
 import {
   availableTab,
@@ -268,7 +268,6 @@ export function App() {
     [mode, generateDescription],
   );
   const chatShowing = sideOpen && sideTab === "chat";
-  const overviewShowing = sideOpen && sideTab === "overview";
   // A reviewer meets the aim first: the first time this page load finds a
   // description, open the Overview tab, unless the reader has already used
   // the pane or closed the Overview last time (see readOverviewAutoOpen).
@@ -656,11 +655,6 @@ export function App() {
     document.querySelector<HTMLInputElement>(".sidebar-search input")?.focus();
   }, [filterFocusTick]);
 
-  const jumpToFirst = useCallback(() => {
-    const target = findingOrder()[0];
-    if (target) focusComment(target);
-  }, [findingOrder, focusComment]);
-
   const jumpToSeverity = useCallback(
     (severity: ReviewSeverity) => {
       const severityOf = new Map(comments.map((c) => [c.id, c.severity ?? "info"]));
@@ -845,16 +839,6 @@ export function App() {
           )}
 
           <main className="main-col">
-            {/* A description is about a set of changes; `prv <path>` showing plain
-              files whole has none. */}
-            {hasOverview && (
-              <OverviewStrip
-                description={description.description}
-                run={description.run}
-                paneShowing={overviewShowing}
-                onToggle={toggleOverview}
-              />
-            )}
             {(review.run !== null || hasAgentComments) && (
               <ReviewPanel
                 run={review.run}
@@ -864,7 +848,6 @@ export function App() {
                 onClear={clearAgentComments}
                 onJump={jumpToComment}
                 onJumpToSeverity={jumpToSeverity}
-                onJumpToFirst={jumpToFirst}
               />
             )}
             {batchOpen && (

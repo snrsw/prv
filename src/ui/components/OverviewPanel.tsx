@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DEFAULT_DESCRIBE_INSTRUCTIONS, type Description } from "../../shared/description";
-import { descriptionSummary } from "../sidePane";
 import { formatUpdatedAt, type DescribeRun } from "../useDescription";
 import { ChatMessageList } from "./ChatMessageList";
 import { Markdown } from "./Markdown";
@@ -33,57 +32,6 @@ function useMinuteTick(): void {
     const id = window.setInterval(() => setTick((t) => t + 1), 60_000);
     return () => window.clearInterval(id);
   }, []);
-}
-
-/**
- * The one-line Overview card at the top of the diff. It says what the change
- * is about (the description's first line of prose) and opens the Overview tab
- * of the side pane, where the description is read and edited beside the code.
- */
-export function OverviewStrip({
-  description,
-  run,
-  paneShowing,
-  onToggle,
-}: {
-  description: Description | null;
-  run: DescribeRun | null;
-  /** The side pane is open on the Overview tab. */
-  paneShowing: boolean;
-  onToggle: () => void;
-}) {
-  useMinuteTick();
-  const running = run !== null && run.running;
-  const failed = run !== null && !running && run.error !== undefined;
-  const summary = description ? descriptionSummary(description.markdown) : "";
-
-  return (
-    <section className="review-card overview-strip" aria-label="Overview">
-      <span className="review-card-title">Overview</span>
-      <span
-        className={"overview-strip-summary" + (summary ? "" : " is-empty")}
-        title={summary || undefined}
-      >
-        {running ? "generating…" : failed ? `⚠ ${run.error}` : summary || "No description yet"}
-      </span>
-      {!running && description && (
-        <span className="overview-updated" title={description.updatedAt}>
-          {formatUpdatedAt(description.updatedAt)}
-        </span>
-      )}
-      <button
-        type="button"
-        className="prv-thread-btn"
-        aria-pressed={paneShowing}
-        title={
-          paneShowing ? "Hide the Overview tab (o)" : "Show the description beside the diff (o)"
-        }
-        onClick={onToggle}
-      >
-        {paneShowing ? "Hide" : description ? "Open" : "Write one"}
-      </button>
-    </section>
-  );
 }
 
 /**
