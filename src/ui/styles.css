@@ -2670,16 +2670,16 @@ tr.prv-expand-clickable:hover .d2h-info {
 .side-tabs {
   display: flex;
   flex: none;
-  gap: var(--sp-1);
-  padding: 0 var(--sp-3);
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-3);
   border-bottom: 1px solid var(--border-default);
 }
+/* Rounded pill tabs: the active one sits on a soft filled pill. */
 .side-tab {
   background: none;
   border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding: var(--sp-3) var(--sp-2) 10px;
+  border-radius: 999px;
+  padding: 4px 12px;
   font: inherit;
   font-size: var(--fs-ui);
   color: var(--fg-muted);
@@ -2687,11 +2687,16 @@ tr.prv-expand-clickable:hover .d2h-info {
 }
 .side-tab:hover {
   color: var(--fg-default);
+  background: var(--canvas-subtle);
 }
 .side-tab.is-active {
   color: var(--fg-default);
   font-weight: 600;
-  border-bottom-color: var(--attention-emphasis);
+  background: var(--canvas-emphasis);
+}
+.side-tab:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 1px;
 }
 /* Each tab fills the pane below the tab bar and lays out its own column. */
 .side-panel {
