@@ -3582,3 +3582,27 @@ tr.prv-expand-clickable:hover .d2h-info {
   font-size: var(--fs-ui-sm);
   color: var(--fg-muted);
 }
+/* A file's box in the Calls view, holding its changed functions. */
+.call-cluster > rect {
+  fill: var(--canvas-subtle);
+  stroke: var(--border-muted);
+  stroke-dasharray: 3 2;
+}
+.call-cluster.active > rect {
+  fill: var(--accent-subtle);
+  stroke: var(--accent-fg);
+  stroke-dasharray: none;
+}
+.call-cluster-name {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  fill: var(--fg-muted);
+  cursor: pointer;
+  outline: none;
+}
+.call-cluster-name:hover,
+.call-cluster-name:focus-visible {
+  fill: var(--accent-fg);
+  text-decoration: underline;
+}

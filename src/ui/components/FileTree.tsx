@@ -183,6 +183,7 @@ export function FileTree({
           paths={filteredPaths}
           activePath={activePath}
           onSelectLine={onSelectLine}
+          onSelect={onSelect}
         />
       ) : view === "graph" ? (
         <GraphView
@@ -386,11 +387,13 @@ function CallsView({
   paths,
   activePath,
   onSelectLine,
+  onSelect,
 }: {
   calls: Fetched<CallGraphData>;
   paths: Set<string>;
   activePath: string | null;
   onSelectLine: (path: string, line: number) => void;
+  onSelect: (path: string) => void;
 }) {
   const graph = useMemo(() => {
     if (calls.kind !== "ready") return null;
@@ -400,7 +403,14 @@ function CallsView({
   }, [calls, paths]);
   if (calls.kind === "loading") return <div className="sidebar-empty">reading functions…</div>;
   if (calls.kind === "error") return <div className="sidebar-empty error">{calls.message}</div>;
-  return <CallGraph graph={graph!} activePath={activePath} onSelect={onSelectLine} />;
+  return (
+    <CallGraph
+      graph={graph!}
+      activePath={activePath}
+      onSelect={onSelectLine}
+      onSelectFile={onSelect}
+    />
+  );
 }
 
 /** The Graph view, with the Unlinked list under it. */
