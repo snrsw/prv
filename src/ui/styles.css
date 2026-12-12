@@ -3490,23 +3490,41 @@ tr.prv-expand-clickable:hover .d2h-info {
   border-bottom: 1px solid var(--border-muted);
   overflow-wrap: anywhere;
 }
-.symbol-peek-code {
+/* Code in the Symbol tab: one row per line; a long line ends in "…" (full text on hover). */
+.symbol-code {
   margin: 0;
   padding: var(--sp-1) 0;
-  overflow-x: auto;
+  overflow: hidden;
   font-family: var(--ff-mono);
   font-size: var(--fs-code);
   line-height: var(--fs-code-lh);
 }
-.symbol-peek-line {
+.symbol-code-line {
   display: flex;
+  min-width: 0;
   padding-right: var(--sp-2);
   white-space: pre;
 }
-.symbol-peek-line.is-target {
+.symbol-code-line.is-target {
   background: var(--attention-subtle);
 }
-.symbol-peek-num {
+.symbol-code-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A definition's body, under its row. */
+.symbol-def-code {
+  margin: 0 0 var(--sp-2) var(--sp-1);
+  border: 1px solid var(--border-muted);
+  border-radius: 6px;
+  background: var(--canvas-subtle);
+  cursor: pointer;
+}
+.symbol-def-code:hover {
+  border-color: var(--border-default);
+}
+.symbol-code-num {
   flex-shrink: 0;
   width: 5ch;
   padding-right: var(--sp-2);

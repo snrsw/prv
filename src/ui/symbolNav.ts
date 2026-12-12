@@ -42,6 +42,30 @@ export function jumpTarget(ranked: SymbolHit[], origin: SymbolOrigin): SymbolHit
   return best;
 }
 
+const indentOf = (s: string) => s.length - s.trimStart().length;
+
+/**
+ * The last line (1-based, inclusive) of the snippet that shows a definition
+ * starting at `line`: its body, ending at the closing line back at the
+ * declaration's indent, at a blank line, at the next statement at the
+ * declaration's level, or after `max` lines. Pure.
+ */
+export function definitionSnippetEnd(lines: string[], line: number, max = 8): number {
+  const first = lines[line - 1];
+  if (first === undefined) return line;
+  const base = indentOf(first);
+  const last = Math.min(lines.length, line + max - 1);
+  for (let n = line + 1; n <= last; n++) {
+    const text = lines[n - 1]!;
+    if (text.trim() === "") return n - 1;
+    if (indentOf(text) <= base) {
+      // A closer (`}`, `)`, `end`) belongs to the definition; anything else starts the next one.
+      return /^\s*(?:[}\])]|end\b)/.test(text) ? n : n - 1;
+    }
+  }
+  return last;
+}
+
 /** Hits grouped by file, the clicked file first, then changed files, then path order. Pure. */
 export function groupByFile(
   hits: SymbolHit[],

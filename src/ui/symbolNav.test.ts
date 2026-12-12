@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { SymbolHit } from "../shared/symbols";
 import { wordAt } from "./symbolClick";
-import { groupByFile, jumpTarget, rankDefinitions } from "./symbolNav";
+import { definitionSnippetEnd, groupByFile, jumpTarget, rankDefinitions } from "./symbolNav";
 
 const hit = (path: string, line: number): SymbolHit => ({ path, line, text: "" });
 const keys = (hits: SymbolHit[]) => hits.map((h) => `${h.path}:${h.line}`);
@@ -67,6 +67,29 @@ describe("jumpTarget", () => {
   test("stays put on the definition itself, and with none", () => {
     expect(jumpTarget([hit("src/a.ts", 50)], origin)).toBeNull();
     expect(jumpTarget([], origin)).toBeNull();
+  });
+});
+
+describe("definitionSnippetEnd", () => {
+  test("a block ends at its closer", () => {
+    const lines = ["export function f(", "  a: number,", ") {", "  return a;", "}", "f(1);"];
+    expect(definitionSnippetEnd(lines, 1)).toBe(3);
+    const body = ["function f() {", "  return 1;", "}", "f();"];
+    expect(definitionSnippetEnd(body, 1)).toBe(3);
+  });
+
+  test("a one-line declaration is one line", () => {
+    expect(definitionSnippetEnd(["const a = 1;", "const b = 2;"], 1)).toBe(1);
+  });
+
+  test("an indented body ends at the next statement at its level (Python)", () => {
+    expect(definitionSnippetEnd(["def f():", "    return 1", "def g():"], 1)).toBe(2);
+  });
+
+  test("stops at a blank line and after max lines", () => {
+    expect(definitionSnippetEnd(["class A {", "  x = 1;", "", "  y = 2;"], 1)).toBe(2);
+    const long = ["{", ...Array.from({ length: 20 }, () => "  x;"), "}"];
+    expect(definitionSnippetEnd(long, 1, 8)).toBe(8);
   });
 });
 
