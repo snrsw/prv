@@ -1,23 +1,24 @@
 ---
 type: UiNotation
 title: File list views
-description: The sidebar's Tree, Deps, and Graph views, and the markers on Deps rows and Graph nodes.
+description: The sidebar's Tree, Deps, Graph, and Calls views, and the markers on Deps rows and Graph and Calls nodes.
 resource: https://github.com/snrsw/prv/blob/main/src/ui/components/FileTree.tsx
 tags: [ui, file-list]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T13:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-13T00:00:00Z }
 ---
 
 # Views
 
-The **Tree / Deps / Graph** switch beside the filter picks how the sidebar shows changed files. The choice is kept in the browser.
+The **Tree / Deps / Graph / Calls** switch beside the filter picks how the sidebar shows the change. The choice is kept in the browser.
 
 | View  | Arrangement                                                                                                  |
 | ----- | ------------------------------------------------------------------------------------------------------------ |
 | Tree  | By directory. Single-child directories share one row.                                                        |
 | Deps  | By import. Each changed file sits under the changed files that import it, with its directory after the name. |
 | Graph | By import, drawn as boxes and arrows. Files that import sit above the files they import.                     |
+| Calls | The changed functions, drawn as boxes and arrows. Callers sit above the functions they call.                 |
 
-The filter applies to all three. In Deps and Graph, a filtered-out file breaks the links through it.
+The filter applies to all four; Calls keeps the functions in the files it keeps. In Deps, Graph, and Calls, a filtered-out file breaks the links through it.
 
 # Graph nodes
 
@@ -35,6 +36,21 @@ A file's row is the longest chain of imports above it, so every arrow points dow
 | blue dot `{n}`            | Open comment threads in the file; `9+` above nine                             |
 
 Hover a node for its full path; click it (or press Enter) to open the file. Files without links are listed under **Unlinked** below the graph.
+
+# Calls nodes
+
+Each box is a changed function, named without its file; hover it for `name — path:line`. Rows, wrapping, arrows, focus, and fading work as in the Graph view, with `A → B` meaning `A` refers to `B`. The boxes of the functions in the active file are outlined. Click a box (or press Enter) to jump to the function. Changed functions that call, and are called by, no other changed function are listed under **Unlinked**, with their file name.
+
+A function is changed when a line the diff added or removed falls inside it. Only top-level functions and class methods are boxes: a closure or callback inside a function belongs to that function. `A` refers to `B` when `B`'s name appears in `A`'s body, outside comments and strings, and not as a property (`x.B`; `this.B` and `self.B` count). A name resolves to a function in the same file first, then to one in a file that `A`'s file imports (see the import table below). Functions are read from the new side; deleted files have none.
+
+| Language                        | Recognised as a function                                                                  |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| JS / TS                         | `function f`, `const f = (…) =>`, `const f = function`, `useCallback(` / `memo(`, methods |
+| Python                          | `def f`; the body is the indented block                                                   |
+| Go, Rust                        | `func f`, `func (r T) f`, `fn f`                                                          |
+| Java, Kotlin, Swift, C#, C, C++ | `fun f`, `func f`, and `Type f(…) {` methods                                              |
+
+Bodies are found by matching brackets, or by indentation in Python. This is search-based: there is no type information, so two functions with one name in a file resolve to the first.
 
 # Deps rows
 

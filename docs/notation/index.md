@@ -1,7 +1,7 @@
 # Notation
 
 - [File status](/notation/file-status.md) - Icons, counts, and diffstat squares that mark how a file changed.
-- [File list views](/notation/file-list-views.md) - The sidebar's Tree, Deps, and Graph views, and the markers on Deps rows and Graph nodes.
+- [File list views](/notation/file-list-views.md) - The sidebar's Tree, Deps, Graph, and Calls views, and the markers on Deps rows and Graph and Calls nodes.
 - [Diff lines](/notation/diff-lines.md) - Row markers, hunk headers, expanders, and line tints in the diff and File view, and the Rendered/Source toggle for Markdown files.
 - [Comment states](/notation/comment-states.md) - Open, resolved, and pending threads, and where a thread is placed.
 - [Review findings](/notation/review-findings.md) - Severity and lens values on agent-review comments, and lens run phases.
