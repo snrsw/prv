@@ -14,6 +14,7 @@ export type ShortcutAction =
   | "focusFilter"
   | "toggleSidebar"
   | "toggleChat"
+  | "toggleOverview"
   | "toggleHelp";
 
 export type Shortcut = { keys: string[]; label: string; action: ShortcutAction };
@@ -28,7 +29,8 @@ export const GLOBAL_SHORTCUTS: Shortcut[] = [
   { keys: ["x"], label: "Collapse / expand the current file", action: "toggleCollapsed" },
   { keys: ["f"], label: "Filter files", action: "focusFilter" },
   { keys: ["s"], label: "Toggle the file tree", action: "toggleSidebar" },
-  { keys: ["t"], label: "Toggle the chat panel", action: "toggleChat" },
+  { keys: ["t"], label: "Toggle the Chat tab", action: "toggleChat" },
+  { keys: ["o"], label: "Toggle the Overview tab", action: "toggleOverview" },
   { keys: ["?"], label: "Keyboard shortcuts", action: "toggleHelp" },
 ];
 

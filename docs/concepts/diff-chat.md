@@ -9,7 +9,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
 
 # Definition
 
-The diff chat is a conversation about the whole current diff, opened with the **Chat** button. The agent answers read-only: it can read files but not change them.
+The diff chat is a conversation about the whole current diff, in the Chat tab of the side pane, opened with the **Chat** button or `t`. The pane's other tab is the [Overview](/concepts/change-description.md); a conversation, even one still streaming, survives switching tabs. The agent answers read-only: it can read files but not change them.
 
 An empty chat offers three starter questions. Clicking one puts it in the input without sending it, because every question costs an agent turn.
 

@@ -3,7 +3,6 @@ import { AGENT_LABELS, DEFAULT_CHAT_AGENT } from "../../shared/chat";
 import { summarizeChatSettings, useChatSettings } from "../chatSettings";
 import { resolveOption, useChatModels } from "../chatModels";
 import { isSubmitKey } from "../keys";
-import { drawerWidth } from "../layout";
 import { useDiffChat } from "../useDiffChat";
 import { ChatMessageList } from "./ChatMessageList";
 import { ChatSettings } from "./ChatSettings";
@@ -21,18 +20,11 @@ function assembleDiff(files: FileDiff[] | null): string {
   return (files ?? []).map((f) => f.raw).join("\n");
 }
 
-export function ChatPanel({
-  files,
-  open,
-  width,
-  drawer,
-}: {
-  files: FileDiff[] | null;
-  open: boolean;
-  width: number;
-  /** Compact layout (#60): the panel floats over the diff instead of beside it. */
-  drawer: boolean;
-}) {
+/**
+ * The Chat tab of the side pane. It stays mounted while the Overview tab
+ * shows, so a conversation (and a streaming answer) survives a tab switch.
+ */
+export function ChatPanel({ files }: { files: FileDiff[] | null }) {
   const { messages, streaming, stalled, send, stop, reset } = useDiffChat();
   const [settings] = useChatSettings();
   const agentLabel = AGENT_LABELS[settings.agent ?? "claude"];
@@ -51,14 +43,7 @@ export function ChatPanel({
   }, [messages]);
 
   return (
-    <aside
-      className={"chat-panel" + (drawer ? " is-drawer" : "")}
-      style={
-        drawer
-          ? { display: open ? "flex" : "none", width: drawerWidth(width) }
-          : { display: open ? "flex" : "none", flexBasis: width }
-      }
-    >
+    <div className="chat-pane">
       <div className="chat-header">
         <span className="chat-title">Ask about this diff</span>
         <button
@@ -139,7 +124,7 @@ export function ChatPanel({
           )}
         </div>
       </div>
-    </aside>
+    </div>
   );
 }
 

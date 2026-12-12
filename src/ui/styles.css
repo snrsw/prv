@@ -2581,29 +2581,96 @@ tr.prv-expand-clickable:hover .d2h-info {
   color: var(--danger-fg);
 }
 
-/* ---- Overview (change description) card ---- */
+/* ---- Side pane: Overview | Chat tabs ---- */
 
-.overview-toggle {
-  display: inline-flex;
-  align-items: center;
+.side-tabs {
+  display: flex;
+  flex: none;
   gap: var(--sp-1);
+  padding: 0 var(--sp-3);
+  border-bottom: 1px solid var(--border-default);
+}
+.side-tab {
   background: none;
   border: 0;
-  padding: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: var(--sp-3) var(--sp-2) 10px;
   font: inherit;
-  color: inherit;
+  font-size: var(--fs-ui);
+  color: var(--fg-muted);
   cursor: pointer;
 }
-.overview-chevron {
-  display: inline-flex;
-  color: var(--fg-muted);
+.side-tab:hover {
+  color: var(--fg-default);
+}
+.side-tab.is-active {
+  color: var(--fg-default);
+  font-weight: 600;
+  border-bottom-color: var(--attention-emphasis);
+}
+/* Each tab fills the pane below the tab bar and lays out its own column. */
+.side-panel {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+.side-panel[hidden] {
+  display: none;
+}
+.chat-pane,
+.overview-pane {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* ---- Overview (change description) ---- */
+
+/* The one-line card above the diff. */
+.overview-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+}
+.overview-strip-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-default);
+}
+.overview-strip-summary.is-empty {
+  color: var(--fg-subtle);
 }
 .overview-updated {
   color: var(--fg-subtle);
   font-size: var(--fs-ui-sm);
+  white-space: nowrap;
+}
+.overview-pane-actions {
+  display: inline-flex;
+  gap: var(--sp-2);
+}
+.overview-pane-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 .overview-body {
   padding: var(--sp-3) var(--sp-4);
+}
+.overview-empty {
+  padding: var(--sp-3);
+}
+/* A diagram wider than the pane scrolls sideways; a click shows it full size. */
+.overview-body .mermaid-diagram {
+  overflow-x: auto;
+  cursor: zoom-in;
 }
 /* The textarea sits directly under the header; no second divider. */
 .overview-form {
@@ -2612,6 +2679,47 @@ tr.prv-expand-clickable:hover .d2h-info {
 .overview-input {
   font-family: var(--ff-mono);
   resize: vertical;
+}
+
+/* A diagram shown full size over the page. */
+.diagram-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-5);
+  background: var(--overlay-backdrop);
+}
+/* Fixed to most of the window; the diagram scales to fit it (below). */
+.diagram-zoom {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: var(--sp-5);
+  background: var(--canvas-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-lg);
+}
+.diagram-zoom-close {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+}
+.diagram-zoom-body {
+  width: 100%;
+  height: 100%;
+}
+/* Mermaid writes an inline max-width (the diagram's natural width) on the
+   svg; lift it so the viewBox scales up to fill the dialog, aspect kept. */
+.diagram-zoom-body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
 }
 
 /* ---- Review comment chips + finding body ---- */

@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: Change description
-description: A PR-body-like overview of the local changes, stored in .prv/description.md and shown in the Overview pane above the diff.
+description: A PR-body-like overview of the local changes, stored in .prv/description.md and read in the side pane's Overview tab beside the diff.
 resource: https://github.com/snrsw/prv/blob/main/src/description/store.ts
 tags: [description, agent, cli]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
@@ -35,12 +35,17 @@ Generate rejects rather than truncates because a cut-off description would read 
 
 # Overview pane
 
-The Overview pane sits at the top of the diff column and renders the description as Markdown. **A ` ```mermaid ` code block renders as a diagram**; one mermaid cannot parse stays as code with the error under it. The diagram's SVG is sanitized like the rest of the Markdown, so labels are plain text. The File view renders mermaid in Markdown files the same way.
+The description is read in the **Overview tab of the side pane**, next to the diff, so its review guide stays beside the code while you scroll. The pane's other tab is [Diff chat](/concepts/diff-chat.md); both stay loaded when you switch, and the pane is resized by dragging its edge.
 
-- The header shows how long ago the description was updated. The chevron collapses the pane; the browser remembers the choice.
-- With no description, the pane explains `prv describe` and offers **Edit** and **Generate**.
+The tab renders the description as Markdown. **A ` ```mermaid ` code block renders as a diagram**; one mermaid cannot parse stays as code with the error under it. The diagram's SVG is sanitized like the rest of the Markdown, so labels are plain text. The File view renders mermaid in Markdown files the same way. **Clicking a diagram shows it full size over the page**; Esc, × or a click outside closes it.
+
+A one-line **Overview card** sits at the top of the diff column. It shows the description's first line of prose (template headings such as `## Aim` and diagram source are skipped) and its age. Its button opens or hides the Overview tab; `o` does the same.
+
+- **On page load, a description opens the Overview tab**, so a reviewer meets the aim first. Hiding the Overview turns this off until you open the Overview again; the browser remembers the choice. Once you have opened, closed or switched the pane, a description that turns up later does not open it. It never opens on its own in the compact layout.
+- The tab's header shows how long ago the description was updated, and **Edit** and **Generate**.
+- With no description, the card says `No description yet` and its button reads **Write one**; the tab explains `prv describe` and offers **Edit** and **Generate**.
 - prv re-reads the file on Refresh (the ↻ button in the topbar) and when the tab regains focus, so a description written by `prv describe` while prv is open appears without a restart.
-- The pane is hidden in files mode (see [Diff mode](/concepts/diff-mode.md)), which shows whole files rather than a change.
+- The card and the Overview tab are hidden in files mode (see [Diff mode](/concepts/diff-mode.md)), which shows whole files rather than a change; the side pane then has only Chat, with no tab bar.
 
 # Generate
 

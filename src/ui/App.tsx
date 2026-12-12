@@ -5,7 +5,16 @@ import { DiffPanel } from "./components/DiffPanel";
 import { BatchPanel } from "./components/BatchPanel";
 import { DiffStat } from "./components/DiffStat";
 import { ModePicker } from "./components/ModePicker";
-import { OverviewPanel } from "./components/OverviewPanel";
+import { OverviewPane, OverviewStrip } from "./components/OverviewPanel";
+import { SidePane } from "./components/SidePane";
+import {
+  availableTab,
+  readOverviewAutoOpen,
+  toggleSideTab,
+  writeOverviewAutoOpen,
+  type SidePaneState,
+  type SideTab,
+} from "./sidePane";
 import { ReviewPanel } from "./components/ReviewPanel";
 import { ShortcutHelp } from "./components/ShortcutHelp";
 import { ChatIcon, RefreshIcon, SparkleIcon } from "./components/icons";
@@ -160,7 +169,12 @@ export function App() {
   const layout = useLayout();
   const compact = layout === "compact";
   const [sidebarOpen, setSidebarOpen] = useState(!compact);
-  const [chatOpen, setChatOpen] = useState(false);
+  // The right-hand pane: Overview and Chat tabs (sidePane.ts has the rules).
+  const [side, setSide] = useState<SidePaneState>({ open: false, tab: "chat" });
+  const sideOpen = side.open;
+  // Set once the reader opens, closes or switches the pane; after that the
+  // Overview no longer opens itself when a description turns up.
+  const sideTouchedRef = useRef(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchInstructions, setBatchInstructions] = useState("");
@@ -191,21 +205,38 @@ export function App() {
   // Toggles after that are the user's and are kept.
   useEffect(() => {
     setSidebarOpen(!compact);
-    if (compact) setChatOpen(false);
+    if (compact) setSide((s) => ({ ...s, open: false }));
   }, [compact]);
 
   // Only one drawer fits at a time: opening one closes the other.
   const toggleSidebar = useCallback(
     (open = !sidebarOpen) => {
       setSidebarOpen(open);
-      if (open && compact) setChatOpen(false);
+      if (open && compact) setSide((s) => ({ ...s, open: false }));
     },
     [sidebarOpen, compact],
   );
-  const toggleChat = useCallback(() => {
-    setChatOpen(!chatOpen);
-    if (!chatOpen && compact) setSidebarOpen(false);
-  }, [chatOpen, compact]);
+  // `prv <path>` on plain files has no change description, so no Overview tab.
+  const hasOverview = mode?.kind !== "files";
+  const sideTab = availableTab(side.tab, hasOverview);
+  /** Apply a pane change the reader asked for, remembering an Overview close. */
+  const applySide = useCallback(
+    (next: SidePaneState) => {
+      sideTouchedRef.current = true;
+      if (next.open && next.tab === "overview") writeOverviewAutoOpen(true);
+      if (!next.open && side.open && sideTab === "overview") writeOverviewAutoOpen(false);
+      setSide(next);
+      if (next.open && compact) setSidebarOpen(false);
+    },
+    [side.open, sideTab, compact],
+  );
+  const toggleSide = useCallback(
+    (tab: SideTab) =>
+      applySide(toggleSideTab({ open: side.open, tab: sideTab }, availableTab(tab, hasOverview))),
+    [applySide, side.open, sideTab, hasOverview],
+  );
+  const toggleChat = useCallback(() => toggleSide("chat"), [toggleSide]);
+  const toggleOverview = useCallback(() => toggleSide("overview"), [toggleSide]);
   const [diffOutputFormat, setDiffOutputFormat] = useState<DiffOutputFormat>(
     readStoredDiffOutputFormat,
   );
@@ -234,6 +265,17 @@ export function App() {
     },
     [mode, generateDescription],
   );
+  const chatShowing = sideOpen && sideTab === "chat";
+  const overviewShowing = sideOpen && sideTab === "overview";
+  // A reviewer meets the aim first: the first time this page load finds a
+  // description, open the Overview tab, unless the reader has already used
+  // the pane or closed the Overview last time (see readOverviewAutoOpen).
+  const hasDescription = description.description !== null;
+  useEffect(() => {
+    if (!hasDescription || !hasOverview || compact || sideTouchedRef.current) return;
+    sideTouchedRef.current = true;
+    if (readOverviewAutoOpen()) setSide({ open: true, tab: "overview" });
+  }, [hasDescription, hasOverview, compact]);
   const filePaths = useMemo(() => files?.map((f) => f.path) ?? null, [files]);
   const [fileUi, setFileUi] = useFileUiState(loadedMode?.mode ?? null, filePaths);
 
@@ -509,9 +551,9 @@ export function App() {
         setHelpOpen(false);
         return;
       }
-      if (e.key === "Escape" && compact && (sidebarOpen || chatOpen)) {
+      if (e.key === "Escape" && compact && (sidebarOpen || sideOpen)) {
         setSidebarOpen(false);
-        setChatOpen(false);
+        setSide((s) => ({ ...s, open: false }));
         return;
       }
       const action = shortcutFor(e);
@@ -545,6 +587,8 @@ export function App() {
           return toggleSidebar();
         case "toggleChat":
           return toggleChat();
+        case "toggleOverview":
+          return hasOverview ? toggleOverview() : undefined;
         case "toggleHelp":
           return setHelpOpen((h) => !h);
       }
@@ -555,7 +599,9 @@ export function App() {
     helpOpen,
     compact,
     sidebarOpen,
-    chatOpen,
+    sideOpen,
+    hasOverview,
+    toggleOverview,
     filePaths,
     activePath,
     onSelect,
@@ -677,8 +723,8 @@ export function App() {
           </button>
           <button
             type="button"
-            className={"refresh-btn" + (chatOpen ? " is-active" : "")}
-            aria-pressed={chatOpen}
+            className={"refresh-btn" + (chatShowing ? " is-active" : "")}
+            aria-pressed={chatShowing}
             title="Ask the agent about this diff"
             onClick={toggleChat}
           >
@@ -750,16 +796,12 @@ export function App() {
         <main className="main-col">
           {/* A description is about a set of changes; `prv <path>` showing plain
               files whole has none. */}
-          {mode?.kind !== "files" && (
-            <OverviewPanel
+          {hasOverview && (
+            <OverviewStrip
               description={description.description}
               run={description.run}
-              saveError={description.saveError}
-              canGenerate={files !== null && files.length > 0}
-              onGenerate={startDescribe}
-              onStop={description.stop}
-              onDismissRun={description.dismissRun}
-              onSave={description.save}
+              paneShowing={overviewShowing}
+              onToggle={toggleOverview}
             />
           )}
           {(review.run !== null || hasAgentComments) && (
@@ -811,11 +853,36 @@ export function App() {
           ))}
         </main>
 
-        {chatOpen && !compact && <PanelResizer panel={chatResize} label="Resize chat panel" />}
-        {compact && chatOpen && (
-          <div className="drawer-scrim" aria-hidden="true" onClick={toggleChat} />
+        {sideOpen && !compact && <PanelResizer panel={chatResize} label="Resize side pane" />}
+        {compact && sideOpen && (
+          <div
+            className="drawer-scrim"
+            aria-hidden="true"
+            onClick={() => applySide({ ...side, open: false })}
+          />
         )}
-        <ChatPanel files={files} open={chatOpen} width={chatResize.width} drawer={compact} />
+        <SidePane
+          open={sideOpen}
+          tab={sideTab}
+          onTab={(tab) => applySide({ open: true, tab })}
+          width={chatResize.width}
+          drawer={compact}
+          overview={
+            hasOverview ? (
+              <OverviewPane
+                description={description.description}
+                run={description.run}
+                saveError={description.saveError}
+                canGenerate={files !== null && files.length > 0}
+                onGenerate={startDescribe}
+                onStop={description.stop}
+                onDismissRun={description.dismissRun}
+                onSave={description.save}
+              />
+            ) : null
+          }
+          chat={<ChatPanel files={files} />}
+        />
       </div>
 
       {helpOpen && <ShortcutHelp onClose={() => setHelpOpen(false)} />}

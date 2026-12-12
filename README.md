@@ -82,7 +82,7 @@ A thread is _pending_ when it is open and its last message is yours.
 
 ### Overview (change description)
 
-The **Overview** pane at the top of the diff shows a PR-body-like description of the changes — summary and what changed, plus data flow, dependencies, and blast radius when they apply — rendered as Markdown (` ```mermaid ` blocks become diagrams), with when it was last updated. It is one file per repository, `.prv/description.md`, written by an agent with `prv describe` (see below), by **Generate** (the selected agent drafts it read-only from the current diff, following a prompt you can edit; Stop cancels), or by hand with **Edit**. prv re-reads it on Refresh and when the tab regains focus, so a description an agent writes while prv is open shows up without a restart. The pane collapses with its chevron.
+The **Overview** tab of the side pane (next to Chat) shows, beside the diff, a PR-body-like description of the changes — summary and what changed, plus data flow, dependencies, and blast radius when they apply — rendered as Markdown (` ```mermaid ` blocks become diagrams), with when it was last updated. It is one file per repository, `.prv/description.md`, written by an agent with `prv describe` (see below), by **Generate** (the selected agent drafts it read-only from the current diff, following a prompt you can edit; Stop cancels), or by hand with **Edit**. prv re-reads it on Refresh and when the tab regains focus, so a description an agent writes while prv is open shows up without a restart. A one-line Overview card above the diff shows its first line and opens or hides the tab (`o`); on page load a description opens the tab, until you hide it. Clicking a diagram shows it full size.
 
 ## Use with Claude Code
 

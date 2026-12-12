@@ -4,7 +4,7 @@ title: Keyboard shortcuts
 description: Global keys and keys on a focused diff line.
 resource: https://github.com/snrsw/prv/blob/main/src/ui/shortcuts.ts
 tags: [ui, keyboard]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-18T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
 ---
 
 # Anywhere
@@ -19,7 +19,8 @@ These keys work outside text fields. Holding Ctrl, Alt, or Cmd disables them.
 | `x`       | Collapse / expand the current file                        |
 | `f`       | Filter files                                              |
 | `s`       | Toggle the file tree                                      |
-| `t`       | Toggle the chat panel                                     |
+| `t`       | Toggle the side pane's Chat tab                           |
+| `o`       | Toggle the side pane's Overview tab                       |
 | `?`       | Show the shortcut help                                    |
 | `Esc`     | Close the shortcut help, or the drawers in compact layout |
 
