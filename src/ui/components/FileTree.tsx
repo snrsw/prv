@@ -5,10 +5,20 @@ import { subtreeOpenCount } from "../progress";
 import { fileTotals } from "../totals";
 import { buildDepForest, type DepNode } from "../depForest";
 import { splitPath } from "../paths";
-import { readFileView, useDeps, writeFileView, type DepsState, type FileView } from "../useDeps";
+import {
+  readFileView,
+  useDeps,
+  useFetched,
+  writeFileView,
+  type DepsState,
+  type Fetched,
+  type FileView,
+} from "../useDeps";
+import type { CallGraph as CallGraphData } from "../../shared/calls";
 import { StatusIcon } from "./StatusIcon";
 import { DiffStat } from "./DiffStat";
 import { DepGraph } from "./DepGraph";
+import { CallGraph } from "./CallGraph";
 import { CheckIcon, ChevronDown, ChevronRight } from "./icons";
 
 type DirNode = { kind: "dir"; name: string; path: string; children: TreeNode[] };
@@ -82,7 +92,9 @@ type RowMeta = {
 export function FileTree({
   files,
   depsUrl,
+  callsUrl,
   onSelect,
+  onSelectLine,
   activePath,
   openByFile,
   ui,
@@ -90,7 +102,11 @@ export function FileTree({
   files: FileDiff[];
   /** `/api/deps` for the loaded mode: import edges among `files`. */
   depsUrl: string;
+  /** `/api/calls` for the loaded mode: the call graph of the changed functions. */
+  callsUrl: string;
   onSelect: (path: string) => void;
+  /** Jump to a line of a changed file (the Calls view's boxes). */
+  onSelectLine: (path: string, line: number) => void;
   activePath: string | null;
   /** Open comment count per file path (any source). */
   openByFile: Record<string, number>;
@@ -102,12 +118,14 @@ export function FileTree({
     setView(v);
     writeFileView(v);
   };
-  const deps = useDeps(depsUrl, files, view !== "tree");
+  const deps = useDeps(depsUrl, files, view === "deps" || view === "graph");
+  const calls = useFetched<CallGraphData>(callsUrl, files, view === "calls");
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase();
     if (!q) return files;
     return files.filter((f) => f.path.toLowerCase().includes(q));
   }, [files, filter]);
+  const filteredPaths = useMemo(() => new Set(filtered.map((f) => f.path)), [filtered]);
   const tree = useMemo(() => buildTree(filtered), [filtered]);
   const totals = useMemo(
     () => Object.fromEntries(files.map((f) => [f.path, fileTotals(f)])),
@@ -149,9 +167,24 @@ export function FileTree({
           >
             Graph
           </button>
+          <button
+            type="button"
+            aria-pressed={view === "calls"}
+            title="Draw the changed functions as a call graph"
+            onClick={() => chooseView("calls")}
+          >
+            Calls
+          </button>
         </div>
       </div>
-      {view === "graph" ? (
+      {view === "calls" ? (
+        <CallsView
+          calls={calls}
+          paths={filteredPaths}
+          activePath={activePath}
+          onSelectLine={onSelectLine}
+        />
+      ) : view === "graph" ? (
         <GraphView
           files={filtered}
           deps={deps}
@@ -345,6 +378,29 @@ function UnlinkedSection({
       </ul>
     </>
   );
+}
+
+/** The Calls view: the call graph of the changed functions in the files the filter keeps. */
+function CallsView({
+  calls,
+  paths,
+  activePath,
+  onSelectLine,
+}: {
+  calls: Fetched<CallGraphData>;
+  paths: Set<string>;
+  activePath: string | null;
+  onSelectLine: (path: string, line: number) => void;
+}) {
+  const graph = useMemo(() => {
+    if (calls.kind !== "ready") return null;
+    const nodes = calls.data.nodes.filter((n) => paths.has(n.path));
+    const kept = new Set(nodes.map((n) => n.id));
+    return { nodes, edges: calls.data.edges.filter((e) => kept.has(e.from) && kept.has(e.to)) };
+  }, [calls, paths]);
+  if (calls.kind === "loading") return <div className="sidebar-empty">reading functions…</div>;
+  if (calls.kind === "error") return <div className="sidebar-empty error">{calls.message}</div>;
+  return <CallGraph graph={graph!} activePath={activePath} onSelect={onSelectLine} />;
 }
 
 /** The Graph view, with the Unlinked list under it. */

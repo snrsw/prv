@@ -3532,3 +3532,53 @@ tr.prv-expand-clickable:hover .d2h-info {
   color: var(--fg-subtle);
   user-select: none;
 }
+
+/* ---- Calls view (#110): changed functions with no call to or from another ---- */
+.call-unlinked {
+  padding: var(--sp-2) var(--sp-2) var(--sp-3);
+}
+.call-unlinked-head {
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
+.call-unlinked ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.call-unlinked-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  width: 100%;
+  min-width: 0;
+  padding: 2px var(--sp-1);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  text-align: left;
+  color: var(--fg-default);
+  cursor: pointer;
+}
+.call-unlinked-row:hover,
+.call-unlinked-row.active {
+  background: var(--canvas-emphasis);
+}
+.call-unlinked-name {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.call-unlinked-file {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: var(--fs-ui-sm);
+  color: var(--fg-muted);
+}

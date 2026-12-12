@@ -401,6 +401,16 @@ export function App() {
     },
     [symbolView, revealLine, compact, applySide, side],
   );
+  // A box in the sidebar's Calls view: jump to that function.
+  const selectLine = useCallback(
+    (path: string, line: number) => {
+      setActivePath(path);
+      // The drawer covers the card it just selected; get out of the way.
+      if (compact) setSidebarOpen(false);
+      revealLine(path, "new", line);
+    },
+    [revealLine, compact],
+  );
   const peekSymbolHit = useCallback(
     (hit: SymbolHit | null) => setSymbolView((v) => v && { ...v, peek: hit }),
     [],
@@ -954,7 +964,9 @@ export function App() {
                   <FileTree
                     files={files}
                     depsUrl={buildDiffUrl(loadedMode?.mode ?? null, "/api/deps")}
+                    callsUrl={buildDiffUrl(loadedMode?.mode ?? null, "/api/calls")}
                     onSelect={onSelect}
+                    onSelectLine={selectLine}
                     activePath={activePath}
                     openByFile={openByFile}
                     ui={fileUi}
