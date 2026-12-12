@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import type { DepEdges } from "../deps/graph";
 import type { FileDiff } from "./types";
 
-export type FileView = "tree" | "deps";
+export type FileView = "tree" | "deps" | "graph";
 
 const FILE_VIEW_KEY = "prv:fileView";
 
 export function readFileView(): FileView {
   try {
-    return window.localStorage.getItem(FILE_VIEW_KEY) === "deps" ? "deps" : "tree";
+    const v = window.localStorage.getItem(FILE_VIEW_KEY);
+    return v === "deps" || v === "graph" ? v : "tree";
   } catch {
     return "tree";
   }

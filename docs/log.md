@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- **Update**: [File list views](/notation/file-list-views.md) adds the Graph view: changed files as boxes, importers above what they import (#104).
+
 - **Creation**: Added [File list views](/notation/file-list-views.md) — the sidebar's Deps view lists changed files by import instead of by directory (#104).
 
 - **Update**: [Change description](/concepts/change-description.md) — the one-line Overview card above the diff is gone; the side-pane icon and `o` open the Overview tab.

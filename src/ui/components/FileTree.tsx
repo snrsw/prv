@@ -8,6 +8,7 @@ import { splitPath } from "../paths";
 import { readFileView, useDeps, writeFileView, type DepsState, type FileView } from "../useDeps";
 import { StatusIcon } from "./StatusIcon";
 import { DiffStat } from "./DiffStat";
+import { DepGraph } from "./DepGraph";
 import { CheckIcon, ChevronDown, ChevronRight } from "./icons";
 
 type DirNode = { kind: "dir"; name: string; path: string; children: TreeNode[] };
@@ -101,7 +102,7 @@ export function FileTree({
     setView(v);
     writeFileView(v);
   };
-  const deps = useDeps(depsUrl, files, view === "deps");
+  const deps = useDeps(depsUrl, files, view !== "tree");
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase();
     if (!q) return files;
@@ -140,9 +141,25 @@ export function FileTree({
           >
             Deps
           </button>
+          <button
+            type="button"
+            aria-pressed={view === "graph"}
+            title="Draw the changed files as an import graph"
+            onClick={() => chooseView("graph")}
+          >
+            Graph
+          </button>
         </div>
       </div>
-      {view === "tree" ? (
+      {view === "graph" ? (
+        <GraphView
+          files={filtered}
+          deps={deps}
+          onSelect={onSelect}
+          activePath={activePath}
+          meta={meta}
+        />
+      ) : view === "tree" ? (
         <ul className="file-tree">
           {tree.map((node) => (
             <TreeItem
@@ -277,25 +294,97 @@ function DepList({
       ))}
       {forest.unlinked.length > 0 && (
         <li>
-          <div className="tree-section" title="No imports to or from other changed files">
-            {forest.roots.length > 0 ? "Unlinked" : "No imports between changed files"}
-          </div>
-          <ul>
-            {forest.unlinked.map((p) => (
-              <FileRow
-                key={p}
-                node={nodes.get(p)!}
-                active={activePath === p}
-                depth={0}
-                meta={meta}
-                onSelect={onSelect}
-                showDir
-              />
-            ))}
-          </ul>
+          <UnlinkedSection
+            paths={forest.unlinked}
+            onlyThese={forest.roots.length === 0}
+            nodes={nodes}
+            onSelect={onSelect}
+            activePath={activePath}
+            meta={meta}
+          />
         </li>
       )}
     </ul>
+  );
+}
+
+/** Files with no import to or from another changed file, shared by the Deps and Graph views. */
+function UnlinkedSection({
+  paths,
+  onlyThese,
+  nodes,
+  onSelect,
+  activePath,
+  meta,
+}: {
+  paths: string[];
+  /** No file is linked at all: say so instead of "Unlinked". */
+  onlyThese: boolean;
+  nodes: Map<string, FileNode>;
+  onSelect: (path: string) => void;
+  activePath: string | null;
+  meta: RowMeta;
+}) {
+  return (
+    <>
+      <div className="tree-section" title="No imports to or from other changed files">
+        {onlyThese ? "No imports between changed files" : "Unlinked"}
+      </div>
+      <ul className="file-tree-flat">
+        {paths.map((p) => (
+          <FileRow
+            key={p}
+            node={nodes.get(p)!}
+            active={activePath === p}
+            depth={0}
+            meta={meta}
+            onSelect={onSelect}
+            showDir
+          />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** The Graph view, with the Unlinked list under it. */
+function GraphView({
+  files,
+  deps,
+  onSelect,
+  activePath,
+  meta,
+}: {
+  files: FileDiff[];
+  deps: DepsState;
+  onSelect: (path: string) => void;
+  activePath: string | null;
+  meta: RowMeta;
+}) {
+  const nodes = useMemo(() => new Map(files.map((f) => [f.path, fileNode(f, f.path)])), [files]);
+  if (deps.kind === "loading") return <div className="sidebar-empty">reading imports…</div>;
+  if (deps.kind === "error") return <div className="sidebar-empty error">{deps.message}</div>;
+  return (
+    <DepGraph
+      files={files}
+      edges={deps.edges}
+      activePath={activePath}
+      onSelect={onSelect}
+      ui={meta.ui}
+      openByFile={meta.openByFile}
+      renderUnlinked={(paths) => (
+        <div className="file-tree">
+          <UnlinkedSection
+            paths={paths}
+            onlyThese={paths.length === files.length}
+            nodes={nodes}
+            onSelect={onSelect}
+            activePath={activePath}
+            meta={meta}
+          />
+        </div>
+      )}
+    />
   );
 }
 

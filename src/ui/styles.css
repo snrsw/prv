@@ -928,6 +928,79 @@ html.prv-col-resize * {
 .tree-chevron-toggle:hover {
   background: var(--canvas-emphasis);
 }
+.file-tree-flat {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Graph view: importers above what they import. Scrolls sideways when a layer is wider than the sidebar. */
+/* Measured for wrapping, so it must take the sidebar's width, not the SVG's. */
+.dep-graph {
+  width: 100%;
+  min-width: 0;
+}
+.dep-graph-canvas {
+  overflow-x: auto;
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border-muted);
+}
+.dep-graph-canvas svg {
+  display: block;
+  margin: 0 auto;
+}
+.dep-edge {
+  fill: none;
+  stroke: var(--border-default);
+  stroke-width: 1.25;
+}
+.dep-arrow path {
+  fill: var(--fg-muted);
+}
+.dep-arrow.lit path {
+  fill: var(--accent-fg);
+}
+.dep-edge.back {
+  stroke-dasharray: 4 3;
+}
+.dep-edge.lit {
+  stroke: var(--accent-fg);
+  stroke-width: 1.75;
+}
+.dep-node {
+  cursor: pointer;
+  outline: none;
+}
+.dep-node rect {
+  fill: var(--canvas-default);
+  stroke: var(--border-default);
+}
+.dep-node.hover rect,
+.dep-node:focus-visible rect {
+  fill: var(--canvas-subtle);
+  stroke: var(--accent-fg);
+}
+.dep-node.active rect {
+  fill: var(--canvas-emphasis);
+  stroke: var(--accent-fg);
+  stroke-width: 2;
+}
+.dep-node text {
+  font-size: 12px;
+  fill: var(--fg-default);
+}
+.dep-node.viewed text {
+  fill: var(--fg-muted);
+}
+.dep-node-badge {
+  fill: var(--accent-subtle);
+}
+.dep-node .dep-node-badge-text {
+  font-size: 9px;
+  font-weight: 600;
+  fill: var(--accent-fg);
+}
+
 .tree-section {
   padding: var(--sp-2) var(--sp-3) var(--sp-1);
   font-size: 11px;

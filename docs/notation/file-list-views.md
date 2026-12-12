@@ -1,22 +1,38 @@
 ---
 type: UiNotation
 title: File list views
-description: The sidebar's Tree and Deps views, and the markers on Deps rows.
+description: The sidebar's Tree, Deps, and Graph views, and the markers on Deps rows and Graph nodes.
 resource: https://github.com/snrsw/prv/blob/main/src/ui/components/FileTree.tsx
 tags: [ui, file-list]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T12:00:00Z }
 ---
 
 # Views
 
-The **Tree / Deps** switch beside the filter picks how the sidebar lists changed files. The choice is kept in the browser.
+The **Tree / Deps / Graph** switch beside the filter picks how the sidebar shows changed files. The choice is kept in the browser.
 
-| View | Arrangement                                                                                                  |
-| ---- | ------------------------------------------------------------------------------------------------------------ |
-| Tree | By directory. Single-child directories share one row.                                                        |
-| Deps | By import. Each changed file sits under the changed files that import it, with its directory after the name. |
+| View  | Arrangement                                                                                                  |
+| ----- | ------------------------------------------------------------------------------------------------------------ |
+| Tree  | By directory. Single-child directories share one row.                                                        |
+| Deps  | By import. Each changed file sits under the changed files that import it, with its directory after the name. |
+| Graph | By import, drawn as boxes and arrows. Files that import sit above the files they import.                     |
 
-The filter applies to both. In Deps, a filtered-out file breaks the links through it.
+The filter applies to all three. In Deps and Graph, a filtered-out file breaks the links through it.
+
+# Graph nodes
+
+A file's row is the longest chain of imports above it, so every arrow points down. Within a row, files follow the order of the files above them, and tests come last. A row wider than the sidebar wraps onto a second line.
+
+| Notation                  | Meaning                                                   |
+| ------------------------- | --------------------------------------------------------- |
+| arrow `A → B`             | `A` imports `B`                                           |
+| dashed arrow, pointing up | The import closes a cycle                                 |
+| blue outline, filled      | The active file                                           |
+| blue arrows               | Imports to and from the hovered (or else the active) file |
+| grey name                 | The file is marked Viewed                                 |
+| blue dot `{n}`            | Open comment threads in the file; `9+` above nine         |
+
+Hover a node for its full path; click it (or press Enter) to open the file. Files without links are listed under **Unlinked** below the graph.
 
 # Deps rows
 
