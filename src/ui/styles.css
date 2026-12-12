@@ -2701,17 +2701,18 @@ tr.prv-expand-clickable:hover .d2h-info {
   /* A floating segmented group, set apart from the topbar above it. */
   align-self: flex-start;
   margin: var(--sp-3) var(--sp-3) var(--sp-2);
-  padding: 3px;
+  padding: 2px;
   background: var(--canvas-subtle);
   border: 1px solid var(--border-muted);
-  border-radius: 999px;
+  /* Same corners as the other segmented switches (Unified/Split, Diff/File). */
+  border-radius: 8px;
 }
-/* Rounded pill tabs: the active one sits on a soft filled pill. */
+/* The active tab sits on a raised segment, like the other switches. */
 .side-tab {
   background: none;
   border: 0;
-  border-radius: 999px;
-  padding: 4px 12px;
+  border-radius: 6px;
+  padding: 3px 12px;
   font: inherit;
   font-size: var(--fs-ui);
   color: var(--fg-muted);
