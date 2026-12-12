@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { FileDiff, FileTotals, Status } from "../types";
 import type { FileUiState } from "../useFileUiState";
 import { subtreeOpenCount } from "../progress";
 import { fileTotals } from "../totals";
+import { buildDepForest, type DepNode } from "../depForest";
+import { splitPath } from "../paths";
+import { readFileView, useDeps, writeFileView, type DepsState, type FileView } from "../useDeps";
 import { StatusIcon } from "./StatusIcon";
 import { DiffStat } from "./DiffStat";
 import { CheckIcon, ChevronDown, ChevronRight } from "./icons";
@@ -20,13 +23,7 @@ function buildTree(files: FileDiff[]): TreeNode[] {
       const name = parts[i]!;
       const isLast = i === parts.length - 1;
       if (isLast) {
-        cursor.push({
-          kind: "file",
-          name,
-          path: file.path,
-          ...(file.oldPath ? { oldPath: file.oldPath } : {}),
-          status: file.status,
-        });
+        cursor.push(fileNode(file, name));
         continue;
       }
       const existing = cursor.find((n) => n.kind === "dir" && n.name === name);
@@ -45,6 +42,16 @@ function buildTree(files: FileDiff[]): TreeNode[] {
     }
   }
   return root.map(collapseSingleChildDirs);
+}
+
+function fileNode(file: FileDiff, name: string): FileNode {
+  return {
+    kind: "file",
+    name,
+    path: file.path,
+    ...(file.oldPath ? { oldPath: file.oldPath } : {}),
+    status: file.status,
+  };
 }
 
 function collapseSingleChildDirs(node: TreeNode): TreeNode {
@@ -73,12 +80,15 @@ type RowMeta = {
 
 export function FileTree({
   files,
+  depsUrl,
   onSelect,
   activePath,
   openByFile,
   ui,
 }: {
   files: FileDiff[];
+  /** `/api/deps` for the loaded mode: import edges among `files`. */
+  depsUrl: string;
   onSelect: (path: string) => void;
   activePath: string | null;
   /** Open comment count per file path (any source). */
@@ -86,6 +96,12 @@ export function FileTree({
   ui: FileUiState;
 }) {
   const [filter, setFilter] = useState("");
+  const [view, setView] = useState<FileView>(readFileView);
+  const chooseView = (v: FileView) => {
+    setView(v);
+    writeFileView(v);
+  };
+  const deps = useDeps(depsUrl, files, view === "deps");
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase();
     if (!q) return files;
@@ -107,19 +123,47 @@ export function FileTree({
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
+        <div className="file-view-toggle" role="group" aria-label="File list view">
+          <button
+            type="button"
+            aria-pressed={view === "tree"}
+            title="Group files by directory"
+            onClick={() => chooseView("tree")}
+          >
+            Tree
+          </button>
+          <button
+            type="button"
+            aria-pressed={view === "deps"}
+            title="Nest each file under the changed files that import it"
+            onClick={() => chooseView("deps")}
+          >
+            Deps
+          </button>
+        </div>
       </div>
-      <ul className="file-tree">
-        {tree.map((node) => (
-          <TreeItem
-            key={node.path}
-            node={node}
-            onSelect={onSelect}
-            activePath={activePath}
-            depth={0}
-            meta={meta}
-          />
-        ))}
-      </ul>
+      {view === "tree" ? (
+        <ul className="file-tree">
+          {tree.map((node) => (
+            <TreeItem
+              key={node.path}
+              node={node}
+              onSelect={onSelect}
+              activePath={activePath}
+              depth={0}
+              meta={meta}
+            />
+          ))}
+        </ul>
+      ) : (
+        <DepList
+          files={filtered}
+          deps={deps}
+          onSelect={onSelect}
+          activePath={activePath}
+          meta={meta}
+        />
+      )}
     </>
   );
 }
@@ -192,9 +236,137 @@ function TreeItem({
   );
 }
 
+/**
+ * The Deps view: each changed file nested under the changed files that import
+ * it, then the files with no import relation under "Unlinked".
+ */
+function DepList({
+  files,
+  deps,
+  onSelect,
+  activePath,
+  meta,
+}: {
+  files: FileDiff[];
+  deps: DepsState;
+  onSelect: (path: string) => void;
+  activePath: string | null;
+  meta: RowMeta;
+}) {
+  const nodes = useMemo(() => new Map(files.map((f) => [f.path, fileNode(f, f.path)])), [files]);
+  const forest = useMemo(
+    () => (deps.kind === "ready" ? buildDepForest([...nodes.keys()], deps.edges) : null),
+    [nodes, deps],
+  );
+  if (deps.kind === "loading") return <div className="sidebar-empty">reading imports…</div>;
+  if (deps.kind === "error") return <div className="sidebar-empty error">{deps.message}</div>;
+  if (!forest) return null;
+
+  return (
+    <ul className="file-tree">
+      {forest.roots.map((n) => (
+        <DepItem
+          key={n.path}
+          node={n}
+          nodes={nodes}
+          onSelect={onSelect}
+          activePath={activePath}
+          depth={0}
+          meta={meta}
+        />
+      ))}
+      {forest.unlinked.length > 0 && (
+        <li>
+          <div className="tree-section" title="No imports to or from other changed files">
+            {forest.roots.length > 0 ? "Unlinked" : "No imports between changed files"}
+          </div>
+          <ul>
+            {forest.unlinked.map((p) => (
+              <FileRow
+                key={p}
+                node={nodes.get(p)!}
+                active={activePath === p}
+                depth={0}
+                meta={meta}
+                onSelect={onSelect}
+                showDir
+              />
+            ))}
+          </ul>
+        </li>
+      )}
+    </ul>
+  );
+}
+
+function DepItem({
+  node,
+  nodes,
+  onSelect,
+  activePath,
+  depth,
+  meta,
+}: {
+  node: DepNode;
+  nodes: Map<string, FileNode>;
+  onSelect: (path: string) => void;
+  activePath: string | null;
+  depth: number;
+  meta: RowMeta;
+}) {
+  const [expanded, setExpanded] = useState(true);
+  const hasChildren = node.children.length > 0;
+  return (
+    <li>
+      <FileRow
+        node={nodes.get(node.path)!}
+        active={activePath === node.path}
+        depth={depth}
+        meta={meta}
+        onSelect={onSelect}
+        showDir
+        echo={node.repeat ? "repeat" : node.cycle ? "cycle" : undefined}
+        chevron={
+          hasChildren ? (
+            <span
+              className="tree-chevron tree-chevron-toggle"
+              role="button"
+              aria-label={expanded ? "Collapse imports" : "Expand imports"}
+              aria-expanded={expanded}
+              onClick={(e) => {
+                e.stopPropagation();
+                setExpanded((x) => !x);
+              }}
+            >
+              {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+            </span>
+          ) : undefined
+        }
+      />
+      {hasChildren && expanded && (
+        <ul>
+          {node.children.map((child) => (
+            <DepItem
+              key={child.path}
+              node={child}
+              nodes={nodes}
+              onSelect={onSelect}
+              activePath={activePath}
+              depth={depth + 1}
+              meta={meta}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
 function openTitle(n: number): string {
   return `${n} open comment${n === 1 ? "" : "s"}`;
 }
+
+const ECHO_TITLE = { repeat: " (listed above with its imports)", cycle: " (import cycle)" };
 
 function FileRow({
   node,
@@ -202,39 +374,60 @@ function FileRow({
   depth,
   meta,
   onSelect,
+  showDir = false,
+  echo,
+  chevron,
 }: {
   node: FileNode;
   active: boolean;
   depth: number;
   meta: RowMeta;
   onSelect: (path: string) => void;
+  /** Deps view: no directory row sits above, so the path's directory follows the name. */
+  showDir?: boolean;
+  /** Deps view: a second row for a file already listed above, or one closing an import cycle. */
+  echo?: "repeat" | "cycle";
+  chevron?: ReactNode;
 }) {
   const rowRef = useRef<HTMLButtonElement>(null);
   const open = meta.openByFile[node.path] ?? 0;
   const viewed = meta.ui[node.path]?.viewed === true;
   const totals = meta.totals[node.path];
+  const { dir, name } = showDir ? splitPath(node.path) : { dir: "", name: node.name };
+  const highlighted = active && !echo;
 
   // Scroll-spy moves the selection while the reader is far from the sidebar;
   // keep the row in view there. After a click the row is already visible,
-  // so "nearest" makes this a no-op.
+  // so "nearest" makes this a no-op. An echo row leaves that to the full row.
   useEffect(() => {
-    if (active) rowRef.current?.scrollIntoView({ block: "nearest" });
-  }, [active]);
+    if (highlighted) rowRef.current?.scrollIntoView({ block: "nearest" });
+  }, [highlighted]);
 
   return (
     <li>
       <button
         ref={rowRef}
         type="button"
-        className={`tree-row file ${active ? "active" : ""} ${viewed ? "viewed" : ""}`}
+        className={`tree-row file ${highlighted ? "active" : ""} ${viewed ? "viewed" : ""} ${echo ? "echo" : ""}`}
         style={{ paddingLeft: 8 + depth * 14 }}
-        title={node.oldPath ? `${node.oldPath} → ${node.path}` : node.path}
+        title={
+          (node.oldPath ? `${node.oldPath} → ${node.path}` : node.path) +
+          (echo ? ECHO_TITLE[echo] : "")
+        }
         onClick={() => onSelect(node.path)}
       >
-        <span className="tree-chevron" aria-hidden="true" />
+        {chevron ?? <span className="tree-chevron" aria-hidden="true" />}
         <StatusIcon status={node.status} size={16} />
-        <span className="tree-name">{node.name}</span>
+        <span className="tree-name">
+          {name}
+          {dir && <span className="tree-dir">{dir.replace(/\/$/, "")}</span>}
+        </span>
         <span className="tree-row-meta">
+          {echo && (
+            <span className="tree-echo" aria-hidden="true">
+              {echo === "cycle" ? "⟲" : "↑"}
+            </span>
+          )}
           {open > 0 && (
             <span className="tree-badge" title={openTitle(open)}>
               {open}

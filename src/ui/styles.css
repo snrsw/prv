@@ -705,8 +705,12 @@ input:focus-visible {
   top: 0;
   background: var(--canvas-default);
   z-index: 1;
+  display: flex;
+  gap: var(--sp-2);
 }
 .sidebar-search input {
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
   font: inherit;
   font-size: 13px;
@@ -873,6 +877,65 @@ html.prv-col-resize * {
 }
 
 /* ---- File tree ---- */
+
+/* Tree / Deps switch beside the filter. */
+.file-view-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.file-view-toggle button {
+  font: inherit;
+  font-size: 12px;
+  padding: 0 8px;
+  border: 0;
+  background: var(--canvas-subtle);
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.file-view-toggle button + button {
+  border-left: 1px solid var(--border-default);
+}
+.file-view-toggle button[aria-pressed="true"] {
+  background: var(--canvas-default);
+  color: var(--fg-default);
+  font-weight: 600;
+}
+.file-view-toggle button:focus-visible {
+  outline: 2px solid var(--accent-emphasis);
+  outline-offset: -2px;
+}
+
+/* Deps view: the directory after the file name, and echo rows for files listed above. */
+.tree-dir {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+.tree-row.echo .tree-name {
+  color: var(--fg-muted);
+}
+.tree-echo {
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+.tree-chevron-toggle {
+  cursor: pointer;
+  border-radius: 4px;
+}
+.tree-chevron-toggle:hover {
+  background: var(--canvas-emphasis);
+}
+.tree-section {
+  padding: var(--sp-2) var(--sp-3) var(--sp-1);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
 
 .file-tree,
 .file-tree ul {
