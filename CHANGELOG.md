@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.0.6](https://github.com/snrsw/prv/compare/v0.0.5...v0.0.6) - 2026-12-12
+
+### Other Changes
+- ✨(ui): regroup topbar, quiet stopped review, fix split view and drafts by @snrsw in https://github.com/snrsw/prv/pull/102
+- ✨(ui): add Deps view that lists changed files by import by @snrsw in https://github.com/snrsw/prv/pull/105
+
 ## [v0.0.5](https://github.com/snrsw/prv/compare/v0.0.4...v0.0.5) - 2026-12-12
 
 ### Other Changes
