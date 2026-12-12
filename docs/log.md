@@ -2,6 +2,20 @@
 
 ## 2026-12-13
 
+- **Update**: [File list views](/notation/file-list-views.md) — on a hovered chain, direct links are solid and thick, indirect ones dashed and thin; same-file call arcs nest by length.
+
+- **Update**: [File list views](/notation/file-list-views.md) — hovering a node in the Deps or Calls graph lights its whole chain, upstream and downstream, not only its direct links.
+
+- **Update**: [File list views](/notation/file-list-views.md) — the Graph view joins Deps: Deps and Calls each have a Graph / Tree switch, and the top switch is Tree / Deps / Calls.
+
+- **Update**: [File list views](/notation/file-list-views.md) — the Calls view adds a Tree mode: each changed function nested under the functions that call it, by call depth.
+
+- **Update**: [File list views](/notation/file-list-views.md) — the Calls view draws one arrow per pair of files, routed through the gaps; a function's own calls show on hover.
+
+- **Update**: [File list views](/notation/file-list-views.md) — the Calls view groups functions into one box per file; a file's name opens the file.
+
+- **Update**: [File list views](/notation/file-list-views.md) adds the Calls view: the changed functions as a call graph, callers above callees; a box jumps to its function (#110).
+
 - **Update**: [Code navigation](/concepts/code-navigation.md) — definitions show as multi-line snippets, and long lines in the Symbol tab end in `…`.
 
 - **Creation**: Added [Code navigation](/concepts/code-navigation.md) — click a name to jump to its definition; the side pane's Symbol tab lists definitions and references (#108).

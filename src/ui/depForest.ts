@@ -24,21 +24,23 @@ export type DepForest = {
  * places is expanded the first time and marked `repeat` after. Edges to files
  * outside `paths` are dropped, so a filter narrows the graph too.
  */
-export function buildDepForest(paths: string[], edges: DepEdges): DepForest {
+export function buildDepForest(
+  paths: string[],
+  edges: DepEdges,
+  /** Order of roots and of each node's children; by default tests last, then by path. */
+  order: (a: string, b: string) => number = byPathTestsLast,
+): DepForest {
   const listed = new Set(paths);
   const out = new Map<string, string[]>();
   const importedBy = new Map<string, number>();
   for (const from of paths) {
-    const tos = (edges[from] ?? []).filter((t) => listed.has(t) && t !== from).sort();
+    const tos = (edges[from] ?? []).filter((t) => listed.has(t) && t !== from).sort(order);
     if (tos.length === 0) continue;
     out.set(from, tos);
     for (const t of tos) importedBy.set(t, (importedBy.get(t) ?? 0) + 1);
   }
   const isLinked = (p: string) => out.has(p) || importedBy.has(p);
-  // Tests come last, so a module expands under the code that uses it rather than under its test.
-  const linked = paths
-    .filter(isLinked)
-    .sort((a, b) => Number(isTestFile(a)) - Number(isTestFile(b)) || a.localeCompare(b));
+  const linked = paths.filter(isLinked).sort(order);
 
   const expanded = new Set<string>();
   const visit = (path: string, ancestors: Set<string>): DepNode => {
@@ -58,7 +60,12 @@ export function buildDepForest(paths: string[], edges: DepEdges): DepForest {
     if (!expanded.has(p)) roots.push(visit(p, new Set()));
   }
 
-  return { roots, unlinked: paths.filter((p) => !isLinked(p)).sort() };
+  return { roots, unlinked: paths.filter((p) => !isLinked(p)).sort(order) };
+}
+
+/** Tests come last, so a module expands under the code that uses it rather than under its test. */
+function byPathTestsLast(a: string, b: string): number {
+  return Number(isTestFile(a)) - Number(isTestFile(b)) || a.localeCompare(b);
 }
 
 export function isTestFile(path: string): boolean {

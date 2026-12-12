@@ -2,26 +2,10 @@ import { useEffect, useState } from "react";
 import type { DepEdges } from "../deps/graph";
 import type { FileDiff } from "./types";
 
-export type FileView = "tree" | "deps" | "graph";
-
-const FILE_VIEW_KEY = "prv:fileView";
-
-export function readFileView(): FileView {
-  try {
-    const v = window.localStorage.getItem(FILE_VIEW_KEY);
-    return v === "deps" || v === "graph" ? v : "tree";
-  } catch {
-    return "tree";
-  }
-}
-
-export function writeFileView(view: FileView): void {
-  try {
-    window.localStorage.setItem(FILE_VIEW_KEY, view);
-  } catch {
-    /* localStorage unavailable; the choice lasts for this page only */
-  }
-}
+export type Fetched<T> =
+  | { kind: "loading" }
+  | { kind: "ready"; data: T }
+  | { kind: "error"; message: string };
 
 export type DepsState =
   | { kind: "loading" }
@@ -33,7 +17,16 @@ export type DepsState =
  * shown, and again whenever the diff reloads (a new `files` array).
  */
 export function useDeps(url: string, files: FileDiff[], enabled: boolean): DepsState {
-  const [state, setState] = useState<DepsState>({ kind: "loading" });
+  const state = useFetched<DepEdges>(url, files, enabled);
+  return state.kind === "ready" ? { kind: "ready", edges: state.data } : state;
+}
+
+/**
+ * JSON from `url`, fetched only while `enabled`, and again whenever the diff
+ * reloads (a new `files` array).
+ */
+export function useFetched<T>(url: string, files: FileDiff[], enabled: boolean): Fetched<T> {
+  const [state, setState] = useState<Fetched<T>>({ kind: "loading" });
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
@@ -46,7 +39,7 @@ export function useDeps(url: string, files: FileDiff[], enabled: boolean): DepsS
           const error = (body as { error?: string } | null)?.error;
           setState({ kind: "error", message: error ?? `HTTP ${res.status}` });
         } else {
-          setState({ kind: "ready", edges: body as DepEdges });
+          setState({ kind: "ready", data: body as T });
         }
       } catch (e) {
         if (!cancelled)
