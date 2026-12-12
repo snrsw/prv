@@ -57,11 +57,11 @@
   --gutter-hunk-bg: #b6e3ff;
 
   /* Type scale */
-  --fs-ui: 14px;
-  --fs-ui-sm: 12px;
-  --fs-code: 12px;
-  --fs-code-lh: 20px;
-  --fs-path: 14px;
+  --fs-ui: 13px;
+  --fs-ui-sm: 11px;
+  --fs-code: 11px;
+  --fs-code-lh: 18px;
+  --fs-path: 13px;
   --ff-sans:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji";
@@ -226,14 +226,14 @@ input:focus-visible {
 
 .brand {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 13px;
   color: var(--fg-default);
   flex-shrink: 0;
 }
 
 .mode-chip {
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 10px;
   color: var(--fg-muted);
   background: var(--canvas-subtle);
   border: 1px solid var(--border-muted);
@@ -258,7 +258,7 @@ input:focus-visible {
   border: 0;
   padding: 5px 12px;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--fg-muted);
   cursor: pointer;
@@ -312,13 +312,13 @@ input:focus-visible {
 .mode-picker-label {
   color: var(--fg-muted);
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 .mode-picker-value {
   font-family: var(--ff-mono);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--fg-default);
   max-width: 16ch;
   overflow: hidden;
@@ -327,7 +327,7 @@ input:focus-visible {
 }
 .mode-picker-sep {
   color: var(--fg-muted);
-  font-size: 16px;
+  font-size: 14px;
 }
 .mode-picker-swap {
   background: transparent;
@@ -361,7 +361,7 @@ input:focus-visible {
   border-bottom: 1px solid var(--border-muted);
   padding: 8px 10px;
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   background: var(--canvas-default);
   color: var(--fg-default);
   outline: none;
@@ -389,7 +389,7 @@ input:focus-visible {
   padding: 6px 8px;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--fg-default);
 }
 .mode-picker-item.is-active {
@@ -432,7 +432,7 @@ input:focus-visible {
   padding: 12px;
   text-align: center;
   color: var(--fg-muted);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .mode-picker-popover-path {
@@ -462,7 +462,7 @@ input:focus-visible {
   background: transparent;
   font: inherit;
   font-family: var(--ff-mono);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--fg-default);
   min-width: 0;
 }
@@ -488,7 +488,7 @@ input:focus-visible {
   border-radius: 4px;
   cursor: pointer;
   font-family: var(--ff-mono);
-  font-size: 12px;
+  font-size: 11px;
   color: var(--fg-default);
 }
 .mode-picker-path-item.is-active {
@@ -510,7 +510,7 @@ input:focus-visible {
   gap: 4px;
   margin-top: 8px;
   padding: 0 2px;
-  font-size: 11px;
+  font-size: 10px;
   color: var(--fg-subtle);
 }
 .mode-picker-path-hint kbd {
@@ -528,19 +528,19 @@ input:focus-visible {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--fg-muted);
   flex-shrink: 0;
 }
 
 .meta-item {
-  font-size: 13px;
+  font-size: 12px;
 }
 .meta-item.adds {
   color: var(--success-fg);
   font-weight: 600;
   font-family: var(--ff-mono);
-  font-size: 12px;
+  font-size: 11px;
   background: var(--success-subtle);
   padding: 1px 6px;
   border-radius: 4px;
@@ -549,7 +549,7 @@ input:focus-visible {
   color: var(--danger-fg);
   font-weight: 600;
   font-family: var(--ff-mono);
-  font-size: 12px;
+  font-size: 11px;
   background: var(--danger-subtle);
   padding: 1px 6px;
   border-radius: 4px;
@@ -624,7 +624,7 @@ input:focus-visible {
   border-radius: 6px;
   padding: 5px 12px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--fg-default);
 }
@@ -662,7 +662,7 @@ input:focus-visible {
   border-radius: 6px;
   padding: 5px 12px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--fg-default);
   font-weight: 500;
 }
@@ -705,7 +705,7 @@ input:focus-visible {
 .sidebar-search input {
   width: 100%;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   padding: 7px 10px;
   border: 1px solid var(--border-default);
   border-radius: 6px;
@@ -759,7 +759,7 @@ html.prv-col-resize * {
 .sidebar-empty {
   padding: var(--sp-4);
   color: var(--fg-muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .main-col {
@@ -882,7 +882,7 @@ html.prv-col-resize * {
   padding: 6px var(--sp-3) 6px var(--sp-2);
   text-align: left;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--fg-default);
   height: 30px;
 }
@@ -939,7 +939,7 @@ html.prv-col-resize * {
   border-radius: 999px;
   background: var(--accent-subtle);
   color: var(--accent-fg);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 16px;
   text-align: center;
@@ -1035,7 +1035,7 @@ html.prv-col-resize * {
   padding: 10px var(--sp-3);
   background: var(--canvas-subtle);
   border-bottom: 1px solid var(--border-default);
-  font-size: 13px;
+  font-size: 12px;
   position: sticky;
   top: var(--topbar-h);
   z-index: 5;
@@ -1123,7 +1123,7 @@ html.prv-col-resize * {
 }
 
 .file-card-renamed {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--fg-muted);
   font-style: italic;
   display: inline-flex;
@@ -1682,7 +1682,7 @@ html.prv-col-resize * {
   color: var(--accent-fg) !important;
   border-top: 1px solid var(--border-muted) !important;
   border-bottom: 1px solid var(--border-muted) !important;
-  font-size: 12px !important;
+  font-size: 11px !important;
   font-style: normal !important;
 }
 .d2h-code-linenumber.d2h-info,
@@ -1746,7 +1746,7 @@ html.prv-col-resize * {
   border-radius: 4px;
   background: transparent;
   color: var(--accent-fg);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1;
   cursor: pointer;
 }
@@ -2028,7 +2028,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   border-radius: 6px;
   padding: 5px 16px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
 }
 .chat-send:hover:not(:disabled) {
@@ -2140,7 +2140,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   color: var(--fg-on-emphasis);
   border: none;
   border-radius: 4px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1;
   cursor: pointer;
   z-index: 4;
@@ -2176,7 +2176,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
   color: var(--fg-muted);
   padding: 0 var(--sp-1);
@@ -2289,7 +2289,7 @@ tr.prv-expand-clickable:hover .d2h-info {
 .prv-split-send-check {
   flex: 0 0 1em;
   color: var(--accent-fg);
-  font-size: 13px;
+  font-size: 12px;
 }
 .prv-split-send-text {
   display: flex;
@@ -2297,7 +2297,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   gap: 2px;
 }
 .prv-split-send-label {
-  font-size: 13px;
+  font-size: 12px;
 }
 .prv-split-send-item.is-selected .prv-split-send-label {
   font-weight: 600;
@@ -2421,7 +2421,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   gap: 2px;
   padding: 0 var(--sp-1) var(--sp-2);
   border-bottom: 1px solid var(--border-muted);
-  font-size: 11px;
+  font-size: 10px;
   color: var(--fg-muted);
 }
 /* The lens lines reuse the chat activity rows; keep them at the bar's size. */
@@ -2807,14 +2807,14 @@ tr.prv-expand-clickable:hover .d2h-info {
   color: var(--accent-fg);
   border-radius: 999px;
   padding: 1px 8px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
 }
 .prv-severity {
   border-radius: 999px;
   padding: 1px 8px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -2836,7 +2836,7 @@ tr.prv-expand-clickable:hover .d2h-info {
 }
 .prv-lens-tag {
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 10px;
   color: var(--fg-subtle);
   background: var(--canvas-subtle);
   border: 1px solid var(--border-muted);
@@ -2896,7 +2896,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   border: 0;
   padding: 0 2px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1;
   color: var(--fg-muted);
 }
@@ -2935,12 +2935,12 @@ tr.prv-expand-clickable:hover .d2h-info {
 }
 .shortcut-help h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
 }
 .shortcut-help h3 {
   margin: var(--sp-4) 0 var(--sp-1);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--fg-muted);
   text-transform: uppercase;
@@ -2951,7 +2951,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   border: 0;
   padding: 0 4px;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
   color: var(--fg-muted);
 }
@@ -2986,7 +2986,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   background: var(--canvas-subtle);
   color: var(--fg-default);
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1;
   text-align: center;
 }
@@ -3083,7 +3083,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   min-width: 0;
   margin: 0;
   color: var(--fg-muted);
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.4;
   overflow: hidden;
   display: -webkit-box;
@@ -3094,7 +3094,7 @@ tr.prv-expand-clickable:hover .d2h-info {
 .chat-setting-label {
   color: var(--fg-muted);
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }

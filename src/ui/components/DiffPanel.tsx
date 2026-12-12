@@ -90,7 +90,7 @@ function PathParts({ path }: { path: string }) {
 }
 
 // Must match var(--fs-code-lh) in styles.css.
-const FILE_LINE_HEIGHT = 20;
+const FILE_LINE_HEIGHT = 18;
 
 /**
  * Memoized: a large diff mounts one card per file, and an App re-render (a
