@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- **Update**: [File list views](/notation/file-list-views.md) — the Calls view adds a Tree mode: each changed function nested under the functions that call it, by call depth.
+
 - **Update**: [File list views](/notation/file-list-views.md) — the Calls view draws one arrow per pair of files, routed through the gaps; a function's own calls show on hover.
 
 - **Update**: [File list views](/notation/file-list-views.md) — the Calls view groups functions into one box per file; a file's name opens the file.

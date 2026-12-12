@@ -908,6 +908,24 @@ html.prv-col-resize * {
   outline-offset: -2px;
 }
 
+/* Calls view: the Graph | Tree switch, and the Tree mode's function rows. */
+.calls-mode-toggle {
+  display: flex;
+  width: max-content;
+  margin: 8px 12px 4px;
+}
+.calls-mode-toggle button {
+  height: 22px;
+}
+.call-row-name {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-ui-sm);
+}
+/* The functions of the file in view: a bar at the left, lighter than the active row's fill. */
+.tree-row.call-row.active-file {
+  box-shadow: inset 2px 0 0 var(--accent-fg);
+}
+
 /* Deps view: the directory after the file name, and echo rows for files listed above. */
 .tree-dir {
   margin-left: 6px;

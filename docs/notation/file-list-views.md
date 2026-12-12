@@ -1,7 +1,7 @@
 ---
 type: UiNotation
 title: File list views
-description: The sidebar's Tree, Deps, Graph, and Calls views, and the markers on Deps rows and Graph and Calls nodes.
+description: The sidebar's Tree, Deps, Graph, and Calls views, the Calls tree, and the markers on Deps rows and Graph and Calls nodes.
 resource: https://github.com/snrsw/prv/blob/main/src/ui/components/FileTree.tsx
 tags: [ui, file-list]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-13T00:00:00Z }
@@ -11,12 +11,12 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-13T00:00:00Z }
 
 The **Tree / Deps / Graph / Calls** switch beside the filter picks how the sidebar shows the change. The choice is kept in the browser.
 
-| View  | Arrangement                                                                                                          |
-| ----- | -------------------------------------------------------------------------------------------------------------------- |
-| Tree  | By directory. Single-child directories share one row.                                                                |
-| Deps  | By import. Each changed file sits under the changed files that import it, with its directory after the name.         |
-| Graph | By import, drawn as boxes and arrows. Files that import sit above the files they import.                             |
-| Calls | The changed functions, drawn as boxes and arrows inside one box per file. Callers sit above the functions they call. |
+| View  | Arrangement                                                                                                                                       |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tree  | By directory. Single-child directories share one row.                                                                                             |
+| Deps  | By import. Each changed file sits under the changed files that import it, with its directory after the name.                                      |
+| Graph | By import, drawn as boxes and arrows. Files that import sit above the files they import.                                                          |
+| Calls | The changed functions, drawn as boxes and arrows inside one box per file, or as an indented call tree. Callers sit above the functions they call. |
 
 The filter applies to all four; Calls keeps the functions in the files it keeps. In Deps, Graph, and Calls, a filtered-out file breaks the links through it.
 
@@ -51,6 +51,20 @@ Each changed function is a box, grouped into a dashed box per file with the file
 | faded box or arrow               | Not connected to the hovered function or file                                                                                         |
 
 Hover a function for `name — path:line`; click it (or press Enter) to jump to it. Click a file name to open the file. Files whose changed functions call, and are called by, no other changed function are not drawn: their functions are listed under **Unlinked**, with their file name.
+
+## Calls tree
+
+The **Graph / Tree** switch at the top of the Calls view picks between the boxes above and an indented call tree; the choice is kept in the browser. The tree follows the [Deps rows](#deps-rows) rules, over functions instead of files: roots are changed functions no other changed function refers to, and under each row come the changed functions it refers to, one level deeper, so a row's indent is its depth in the call chain. Rows sort by file (test files last), then line.
+
+| Notation                   | Meaning                                                                 |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `name file:line`           | A changed function, then its file's name and the line it is declared on |
+| `▾` / `▸`                  | Collapse or expand the functions it refers to                           |
+| grey row, `↑`              | Already listed above with the functions it refers to                    |
+| grey row, `⟲`              | Refers back to a function above it in the chain (a cycle)               |
+| blue bar at the row's left | The function is in the active file                                      |
+
+Click a row to jump to the function. Functions with no reference to or from another changed function are listed under **Unlinked**.
 
 A function is changed when a line the diff added or removed falls inside it. Only top-level functions and class methods are boxes: a closure or callback inside a function belongs to that function. `A` refers to `B` when `B`'s name appears in `A`'s body, outside comments and strings, and not as a property (`x.B`; `this.B` and `self.B` count). A name resolves to a function in the same file first, then to one in a file that `A`'s file imports (see the import table below). Functions are read from the new side; deleted files have none.
 

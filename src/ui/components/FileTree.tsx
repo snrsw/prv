@@ -6,15 +6,19 @@ import { fileTotals } from "../totals";
 import { buildDepForest, type DepNode } from "../depForest";
 import { splitPath } from "../paths";
 import {
+  readCallsMode,
   readFileView,
   useDeps,
   useFetched,
+  writeCallsMode,
   writeFileView,
+  type CallsMode,
   type DepsState,
   type Fetched,
   type FileView,
 } from "../useDeps";
-import type { CallGraph as CallGraphData } from "../../shared/calls";
+import { buildCallForest } from "../callForest";
+import type { CallGraph as CallGraphData, FnNode } from "../../shared/calls";
 import { StatusIcon } from "./StatusIcon";
 import { DiffStat } from "./DiffStat";
 import { DepGraph } from "./DepGraph";
@@ -395,6 +399,11 @@ function CallsView({
   onSelectLine: (path: string, line: number) => void;
   onSelect: (path: string) => void;
 }) {
+  const [mode, setMode] = useState<CallsMode>(readCallsMode);
+  const chooseMode = (m: CallsMode) => {
+    setMode(m);
+    writeCallsMode(m);
+  };
   const graph = useMemo(() => {
     if (calls.kind !== "ready") return null;
     const nodes = calls.data.nodes.filter((n) => paths.has(n.path));
@@ -404,12 +413,194 @@ function CallsView({
   if (calls.kind === "loading") return <div className="sidebar-empty">reading functions…</div>;
   if (calls.kind === "error") return <div className="sidebar-empty error">{calls.message}</div>;
   return (
-    <CallGraph
-      graph={graph!}
-      activePath={activePath}
-      onSelect={onSelectLine}
-      onSelectFile={onSelect}
-    />
+    <>
+      <div
+        className="file-view-toggle calls-mode-toggle"
+        role="group"
+        aria-label="Call graph layout"
+      >
+        <button
+          type="button"
+          aria-pressed={mode === "graph"}
+          title="Draw the calls as boxes and arrows, grouped by file"
+          onClick={() => chooseMode("graph")}
+        >
+          Graph
+        </button>
+        <button
+          type="button"
+          aria-pressed={mode === "tree"}
+          title="Nest each function under the changed functions that call it"
+          onClick={() => chooseMode("tree")}
+        >
+          Tree
+        </button>
+      </div>
+      {mode === "tree" ? (
+        <CallTree graph={graph!} activePath={activePath} onSelect={onSelectLine} />
+      ) : (
+        <CallGraph
+          graph={graph!}
+          activePath={activePath}
+          onSelect={onSelectLine}
+          onSelectFile={onSelect}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * The Calls view's Tree mode: each function nested under the changed
+ * functions that call it, so a row's indent is its depth in the call chain.
+ */
+function CallTree({
+  graph,
+  activePath,
+  onSelect,
+}: {
+  graph: CallGraphData;
+  activePath: string | null;
+  onSelect: (path: string, line: number) => void;
+}) {
+  const fns = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph]);
+  const forest = useMemo(() => buildCallForest(graph), [graph]);
+  if (graph.nodes.length === 0) return <div className="sidebar-empty">No changed functions.</div>;
+  return (
+    <ul className="file-tree call-tree">
+      {forest.roots.map((n) => (
+        <CallItem
+          key={n.path}
+          node={n}
+          fns={fns}
+          activePath={activePath}
+          onSelect={onSelect}
+          depth={0}
+        />
+      ))}
+      {forest.unlinked.length > 0 && (
+        <li>
+          <div className="tree-section" title="No calls to or from other changed functions">
+            {forest.roots.length === 0 ? "No calls between changed functions" : "Unlinked"}
+          </div>
+          <ul className="file-tree-flat">
+            {forest.unlinked.map((id) => (
+              <CallRow
+                key={id}
+                fn={fns.get(id)!}
+                active={fns.get(id)!.path === activePath}
+                depth={0}
+                onSelect={onSelect}
+              />
+            ))}
+          </ul>
+        </li>
+      )}
+    </ul>
+  );
+}
+
+function CallItem({
+  node,
+  fns,
+  activePath,
+  onSelect,
+  depth,
+}: {
+  node: DepNode;
+  fns: Map<string, FnNode>;
+  activePath: string | null;
+  onSelect: (path: string, line: number) => void;
+  depth: number;
+}) {
+  const [expanded, setExpanded] = useState(true);
+  const fn = fns.get(node.path)!;
+  const hasChildren = node.children.length > 0;
+  return (
+    <li>
+      <CallRow
+        fn={fn}
+        active={fn.path === activePath}
+        depth={depth}
+        onSelect={onSelect}
+        echo={node.repeat ? "repeat" : node.cycle ? "cycle" : undefined}
+        chevron={
+          hasChildren ? (
+            <span
+              className="tree-chevron tree-chevron-toggle"
+              role="button"
+              aria-label={expanded ? "Collapse calls" : "Expand calls"}
+              aria-expanded={expanded}
+              onClick={(e) => {
+                e.stopPropagation();
+                setExpanded((x) => !x);
+              }}
+            >
+              {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+            </span>
+          ) : undefined
+        }
+      />
+      {hasChildren && expanded && (
+        <ul>
+          {node.children.map((child) => (
+            <CallItem
+              key={child.path}
+              node={child}
+              fns={fns}
+              activePath={activePath}
+              onSelect={onSelect}
+              depth={depth + 1}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+const CALL_ECHO_TITLE = { repeat: " (listed above with its calls)", cycle: " (call cycle)" };
+
+function CallRow({
+  fn,
+  active,
+  depth,
+  onSelect,
+  echo,
+  chevron,
+}: {
+  fn: FnNode;
+  /** In the active file. */
+  active: boolean;
+  depth: number;
+  onSelect: (path: string, line: number) => void;
+  echo?: "repeat" | "cycle";
+  chevron?: ReactNode;
+}) {
+  const { name: file } = splitPath(fn.path);
+  return (
+    <li>
+      <button
+        type="button"
+        className={`tree-row file call-row ${active && !echo ? "active-file" : ""} ${echo ? "echo" : ""}`}
+        style={{ paddingLeft: 8 + depth * 14 }}
+        title={`${fn.name} — ${fn.path}:${fn.line}` + (echo ? CALL_ECHO_TITLE[echo] : "")}
+        onClick={() => onSelect(fn.path, fn.line)}
+      >
+        {chevron ?? <span className="tree-chevron" aria-hidden="true" />}
+        <span className="tree-name">
+          <span className="call-row-name">{fn.name}</span>
+          <span className="tree-dir">{`${file}:${fn.line}`}</span>
+        </span>
+        {echo && (
+          <span className="tree-row-meta">
+            <span className="tree-echo" aria-hidden="true">
+              {echo === "cycle" ? "⟲" : "↑"}
+            </span>
+          </span>
+        )}
+      </button>
+    </li>
   );
 }
 
