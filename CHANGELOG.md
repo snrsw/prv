@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.0.5](https://github.com/snrsw/prv/compare/v0.0.4...v0.0.5) - 2026-12-12
+
+### Other Changes
+- 🐛(ui): stop clicks freezing diffs with many files by @snrsw in https://github.com/snrsw/prv/pull/98
+- 🐛(build): stop the binary loading the working repo's .env by @snrsw in https://github.com/snrsw/prv/pull/99
+
 ## [v0.0.4](https://github.com/snrsw/prv/compare/v0.0.3...v0.0.4) - 2026-11-01
 
 ### Other Changes
