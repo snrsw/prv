@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.0.8](https://github.com/snrsw/prv/compare/v0.0.7...v0.0.8) - 2026-12-12
+
+### Other Changes
+- 📝(docs): new README screenshots of the Calls graph and code navigation by @snrsw in https://github.com/snrsw/prv/pull/112
+- ✨(describe): group What changes by meaning in the default Overview prompt by @snrsw in https://github.com/snrsw/prv/pull/114
+
 ## [v0.0.7](https://github.com/snrsw/prv/compare/v0.0.6...v0.0.7) - 2026-12-12
 
 ### Other Changes
