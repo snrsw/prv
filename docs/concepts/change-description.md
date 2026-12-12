@@ -4,7 +4,7 @@ title: Change description
 description: A PR-body-like overview of the local changes, stored in .prv/description.md and read in the side pane's Overview tab beside the diff.
 resource: https://github.com/snrsw/prv/blob/main/src/description/store.ts
 tags: [description, agent, cli]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T14:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-13T00:00:00Z }
 ---
 
 # Definition
@@ -35,7 +35,7 @@ Generate rejects rather than truncates because a cut-off description would read 
 
 # Overview pane
 
-The description is read in the **Overview tab of the side pane**, next to the diff, so its review guide stays beside the code while you scroll. The pane's other tab is [Diff chat](/concepts/diff-chat.md); both stay loaded when you switch, and the pane is resized by dragging its edge. The panel icon at the topbar's right end opens or closes the pane on the tab you last used; its arrow points in (←) while the pane is closed and out (→) while it is open.
+The description is read in the **Overview tab of the side pane**, next to the diff, so its review guide stays beside the code while you scroll. The pane's other tabs are [Diff chat](/concepts/diff-chat.md) and, after a name is clicked, [Symbol](/concepts/code-navigation.md); all stay loaded when you switch, and the pane is resized by dragging its edge. The panel icon at the topbar's right end opens or closes the pane on the tab you last used; its arrow points in (←) while the pane is closed and out (→) while it is open.
 
 The tab renders the description as Markdown. **A ` ```mermaid ` code block renders as a diagram**; one mermaid cannot parse stays as code with the error under it. The diagram's SVG is sanitized like the rest of the Markdown, so labels are plain text. The File view renders mermaid in Markdown files the same way. **Clicking a diagram shows it full size over the page**; Esc, × or a click outside closes it.
 

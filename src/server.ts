@@ -12,6 +12,7 @@ import { computeDeps } from "./deps/graph";
 import { computeDiff } from "./diff/engine";
 import type { DiffMode } from "./diff/types";
 import { loadFile } from "./file/loader";
+import { findSymbol, SYMBOL_NAME } from "./symbols/search";
 import { runBatch } from "./batch/runner";
 import { annotateDiff } from "./review/annotate";
 import { LENSES } from "./review/lenses";
@@ -147,6 +148,26 @@ export function createServer(options: ServerOptions): Bun.Server<WsData> {
           }
           try {
             return Response.json(await loadFile(mode, file, side));
+          } catch (err) {
+            return Response.json({ error: errorMessage(err) }, { status: 400 });
+          }
+        },
+      },
+      "/api/symbol": {
+        GET: async (req) => {
+          const params = new URL(req.url).searchParams;
+          const mode = decodeMode(params) ?? defaultMode;
+          if (!mode) return Response.json({ error: "no mode" }, { status: 400 });
+          const name = params.get("name") ?? "";
+          if (!SYMBOL_NAME.test(name)) {
+            return Response.json({ error: "name must be an identifier" }, { status: 400 });
+          }
+          const side = params.get("side");
+          if (side !== "new" && side !== "old") {
+            return Response.json({ error: "side must be 'new' or 'old'" }, { status: 400 });
+          }
+          try {
+            return Response.json(await findSymbol(mode, name, side));
           } catch (err) {
             return Response.json({ error: errorMessage(err) }, { status: 400 });
           }

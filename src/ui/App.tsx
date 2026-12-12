@@ -16,6 +16,12 @@ import {
   type SidePaneState,
   type SideTab,
 } from "./sidePane";
+import { SymbolPane, type SymbolView } from "./components/SymbolPane";
+import { isMarkdownPath } from "./markdown";
+import { symbolAtClick } from "./symbolClick";
+import { findLineRow, jumpTarget, rankDefinitions, revealRow } from "./symbolNav";
+import { prefetchSymbol, useSymbol } from "./useSymbol";
+import type { SymbolHit } from "../shared/symbols";
 import { ReviewPanel } from "./components/ReviewPanel";
 import { ShortcutHelp } from "./components/ShortcutHelp";
 import { ChatIcon, RefreshIcon, SparkleIcon } from "./components/icons";
@@ -69,6 +75,9 @@ const EMPTY_UI: FileUi = {};
  */
 const SPY_MUTE_MS = 1000;
 const SPY_SETTLE_MS = 100;
+
+/** How long a click on a name waits for a second click (a double-click selects instead). */
+const SYMBOL_CLICK_DELAY_MS = 200;
 
 /** How long a jumped-to finding stays highlighted. */
 const FINDING_FOCUS_MS = 1200;
@@ -174,6 +183,9 @@ export function App() {
   // The right-hand pane: Overview and Chat tabs (sidePane.ts has the rules).
   const [side, setSide] = useState<SidePaneState>({ open: false, tab: "chat" });
   const sideOpen = side.open;
+  // The name last clicked in the code (#108), shown in the Symbol tab.
+  const [symbolView, setSymbolView] = useState<SymbolView | null>(null);
+  const hasSymbol = symbolView !== null;
   // Set once the reader opens, closes or switches the pane; after that the
   // Overview no longer opens itself when a description turns up.
   const sideTouchedRef = useRef(false);
@@ -220,7 +232,7 @@ export function App() {
   );
   // `prv <path>` on plain files has no change description, so no Overview tab.
   const hasOverview = mode?.kind !== "files";
-  const sideTab = availableTab(side.tab, hasOverview);
+  const sideTab = availableTab(side.tab, hasOverview, hasSymbol);
   /** Apply a pane change the reader asked for, remembering an Overview close. */
   const applySide = useCallback(
     (next: SidePaneState) => {
@@ -234,8 +246,10 @@ export function App() {
   );
   const toggleSide = useCallback(
     (tab: SideTab) =>
-      applySide(toggleSideTab({ open: side.open, tab: sideTab }, availableTab(tab, hasOverview))),
-    [applySide, side.open, sideTab, hasOverview],
+      applySide(
+        toggleSideTab({ open: side.open, tab: sideTab }, availableTab(tab, hasOverview, hasSymbol)),
+      ),
+    [applySide, side.open, sideTab, hasOverview, hasSymbol],
   );
   const toggleChat = useCallback(() => toggleSide("chat"), [toggleSide]);
   const toggleOverview = useCallback(() => toggleSide("overview"), [toggleSide]);
@@ -279,6 +293,118 @@ export function App() {
   }, [hasDescription, hasOverview, compact]);
   const filePaths = useMemo(() => files?.map((f) => f.path) ?? null, [files]);
   const [fileUi, setFileUi] = useFileUiState(loadedMode?.mode ?? null, filePaths);
+
+  // Code navigation (#108): a click on a name looks it up, jumps to its
+  // definition and lists its references in the Symbol tab.
+  const changedPaths = useMemo(() => {
+    const set = new Set<string>();
+    for (const f of files ?? []) {
+      set.add(f.path);
+      if (f.oldPath) set.add(f.oldPath);
+    }
+    return set;
+  }, [files]);
+  // `files` is a new array on every reload: lookups then read the files afresh.
+  const symbolState = useSymbol(mode, symbolView?.name ?? null, symbolView?.side ?? "new", files);
+  const fileUiRef = useRef(fileUi);
+  fileUiRef.current = fileUi;
+
+  /** Bring `line` of `path` (as named on `side`) into view; false when the file is not a card here. */
+  const revealLine = useCallback(
+    (path: string, side: "new" | "old", line: number): boolean => {
+      const file = files?.find((f) => (side === "old" ? (f.oldPath ?? f.path) : f.path) === path);
+      if (!file) return false;
+      // The File view shows the new side, or the old side of a deleted file.
+      const fileSide = file.status === "deleted" ? "old" : "new";
+      const ui = fileUiRef.current[file.path];
+      if (ui?.collapsed || (ui?.view === "file" && side !== fileSide)) {
+        setFileUi(file.path, { collapsed: false, view: side === fileSide ? ui?.view : "diff" });
+      }
+      spyMutedUntilRef.current = performance.now() + SPY_MUTE_MS;
+      let switched = false;
+      let frames = 0;
+      const attempt = () => {
+        const card = document.getElementById(pathToAnchor(file.path));
+        const row = card ? findLineRow(card, side, line) : null;
+        if (row) return revealRow(row);
+        // The diff is drawn but leaves this line out: show the whole file.
+        const diffDrawn = card?.querySelector(".d2h-code-linenumber, .d2h-code-side-linenumber");
+        if (!switched && diffDrawn && side === fileSide) {
+          switched = true;
+          setFileUi(file.path, {
+            collapsed: false,
+            view: "file",
+            ...(isMarkdownPath(file.path) ? { mdView: "source" as const } : {}),
+          });
+        }
+        // The File view loads its text from the server; give it a moment.
+        if (++frames < 120) window.requestAnimationFrame(attempt);
+        else card?.scrollIntoView({ block: "start" });
+      };
+      attempt();
+      return true;
+    },
+    [files, setFileUi],
+  );
+
+  // A double-click selects a word; only a single click looks one up. The
+  // lookup starts at once and is shown once a second click can't follow.
+  const pendingJumpRef = useRef(false);
+  const clickTimerRef = useRef(0);
+  const symbolClickRef = useRef<(e: MouseEvent) => void>(() => {});
+  symbolClickRef.current = (e: MouseEvent) => {
+    window.clearTimeout(clickTimerRef.current);
+    if (e.detail > 1) return;
+    const q = symbolAtClick(e);
+    if (!q) return;
+    prefetchSymbol(mode, q.name, q.side, files);
+    const file = files?.find((f) => f.path === q.cardPath);
+    const originPath = q.side === "old" ? (file?.oldPath ?? q.cardPath) : q.cardPath;
+    clickTimerRef.current = window.setTimeout(() => {
+      pendingJumpRef.current = true;
+      setSymbolView({
+        name: q.name,
+        side: q.side,
+        origin: { path: originPath, line: q.line },
+        peek: null,
+      });
+      // A drawer would cover the jump; compact layouts open it only when needed.
+      if (!compact) applySide({ open: true, tab: "symbol" });
+    }, SYMBOL_CLICK_DELAY_MS);
+  };
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => symbolClickRef.current(e);
+    document.addEventListener("click", onClick);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.clearTimeout(clickTimerRef.current);
+    };
+  }, []);
+
+  // Once the lookup is in, jump to the definition (or unfold it in the pane
+  // when its file is not on the page).
+  useEffect(() => {
+    if (!symbolView || symbolState?.kind !== "ready" || !pendingJumpRef.current) return;
+    pendingJumpRef.current = false;
+    const ranked = rankDefinitions(symbolState.result.definitions, symbolView.origin, changedPaths);
+    const target = jumpTarget(ranked, symbolView.origin);
+    if (target && revealLine(target.path, symbolView.side, target.line)) return;
+    if (target) setSymbolView((v) => v && { ...v, peek: target });
+    if (compact) applySide({ open: true, tab: "symbol" });
+  }, [symbolView, symbolState, changedPaths, revealLine, compact, applySide]);
+
+  const openSymbolHit = useCallback(
+    (hit: SymbolHit): boolean => {
+      if (!symbolView || !revealLine(hit.path, symbolView.side, hit.line)) return false;
+      if (compact) applySide({ ...side, open: false });
+      return true;
+    },
+    [symbolView, revealLine, compact, applySide, side],
+  );
+  const peekSymbolHit = useCallback(
+    (hit: SymbolHit | null) => setSymbolView((v) => v && { ...v, peek: hit }),
+    [],
+  );
 
   // Findings anchor against the diff snapshot taken when Review was pressed,
   // so a mid-run refresh or mode switch can't shear the anchors (worst case
@@ -917,6 +1043,18 @@ export function App() {
               ) : null
             }
             chat={<ChatPanel files={files} />}
+            symbol={
+              symbolView && symbolState ? (
+                <SymbolPane
+                  view={symbolView}
+                  state={symbolState}
+                  mode={mode}
+                  changed={changedPaths}
+                  onOpen={openSymbolHit}
+                  onPeek={peekSymbolHit}
+                />
+              ) : null
+            }
           />
         </div>
 

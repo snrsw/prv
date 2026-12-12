@@ -28,6 +28,7 @@ import { fileLevelContext, isFileLevelComment } from "../reviewComments";
 import { EXPAND_STEP, splitLines, type ExpandDirection, type Gap } from "../hunkExpand";
 import { splitPath } from "../paths";
 import { fileTotals } from "../totals";
+import { LANGUAGE_BY_EXT, languageHint } from "../languages";
 import { describeBlock, fileMarks, type FileMarks } from "../fileMarks";
 import { gutterKeyAction, moveSelection, type GutterSel } from "../gutterKeys";
 import { CommentThread } from "./CommentThread";
@@ -768,7 +769,8 @@ export const DiffPanel = memo(function DiffPanel({
       )}
       {expanded && view === "file" && (
         <>
-          <div className="file-card-body" ref={fileBodyRef}>
+          {/* data-side: which side's lines these are, for symbol clicks (symbolClick.ts). */}
+          <div className="file-card-body" ref={fileBodyRef} data-side={contentSide}>
             <FileContentView
               file={file}
               content={content}
@@ -1329,40 +1331,6 @@ function AddCommentButton({
       +
     </button>
   );
-}
-
-const LANGUAGE_BY_EXT: Record<string, string> = {
-  ts: "typescript",
-  tsx: "typescript",
-  js: "javascript",
-  jsx: "javascript",
-  mjs: "javascript",
-  cjs: "javascript",
-  md: "markdown",
-  mdx: "markdown",
-  yml: "yaml",
-  sh: "bash",
-  zsh: "bash",
-  fish: "bash",
-  py: "python",
-  rb: "ruby",
-  rs: "rust",
-  go: "go",
-  java: "java",
-  kt: "kotlin",
-  swift: "swift",
-  cs: "csharp",
-  cpp: "cpp",
-  hpp: "cpp",
-  c: "c",
-  h: "c",
-};
-
-function languageHint(path: string): string {
-  const dot = path.lastIndexOf(".");
-  if (dot < 0) return "plaintext";
-  const ext = path.slice(dot + 1).toLowerCase();
-  return LANGUAGE_BY_EXT[ext] ?? ext;
 }
 
 async function fetchFileContent(

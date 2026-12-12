@@ -37,4 +37,10 @@ describe("availableTab", () => {
     expect(availableTab("overview", true)).toBe("overview");
     expect(availableTab("chat", false)).toBe("chat");
   });
+
+  test("the Symbol tab falls back until a name has been clicked", () => {
+    expect(availableTab("symbol", true)).toBe("overview");
+    expect(availableTab("symbol", false)).toBe("chat");
+    expect(availableTab("symbol", true, true)).toBe("symbol");
+  });
 });

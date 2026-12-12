@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-13
+
+- **Creation**: Added [Code navigation](/concepts/code-navigation.md) — click a name to jump to its definition; the side pane's Symbol tab lists definitions and references (#108).
+
 ## 2026-12-12
 
 - **Update**: [File list views](/notation/file-list-views.md) — selecting or hovering a Graph node highlights the files it imports and those importing it, and fades the rest.

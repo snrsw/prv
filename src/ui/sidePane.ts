@@ -1,10 +1,11 @@
 /**
- * The right-hand side pane holds two tabs: Overview (the change description)
- * and Chat. Pure state rules live here so they can be unit-tested; App owns
- * the state itself.
+ * The right-hand side pane holds up to three tabs: Overview (the change
+ * description), Chat, and Symbol (definitions and references of a clicked
+ * name). Pure state rules live here so they can be unit-tested; App owns the
+ * state itself.
  */
 
-export type SideTab = "overview" | "chat";
+export type SideTab = "overview" | "chat" | "symbol";
 
 export type SidePaneState = { open: boolean; tab: SideTab };
 
@@ -30,9 +31,10 @@ export function togglePane(state: SidePaneState): SidePaneState {
 /**
  * The tab to show when `tab` is asked for but may not exist. Without a change
  * description to show (`prv <path>` viewing plain files) there is no Overview
- * tab, so Chat stands in.
+ * tab, so Chat stands in. The Symbol tab exists once a name has been clicked.
  */
-export function availableTab(tab: SideTab, hasOverview: boolean): SideTab {
+export function availableTab(tab: SideTab, hasOverview: boolean, hasSymbol = false): SideTab {
+  if (tab === "symbol" && !hasSymbol) return hasOverview ? "overview" : "chat";
   return tab === "overview" && !hasOverview ? "chat" : tab;
 }
 

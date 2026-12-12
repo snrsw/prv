@@ -3318,3 +3318,199 @@ tr.prv-expand-clickable:hover .d2h-info {
 .chat-setting-input[aria-invalid="true"] {
   border-color: var(--danger-fg);
 }
+
+/* ---- Code navigation (#108): the Symbol tab, and clickable names in code ---- */
+
+/* Names highlight.js marks as declared or called hint that they can be clicked. */
+.d2h-code-line-ctn .hljs-title,
+.file-line-code .hljs-title {
+  cursor: pointer;
+}
+.d2h-code-line-ctn .hljs-title:hover,
+.file-line-code .hljs-title:hover {
+  text-decoration: underline;
+}
+/* The line a jump landed on. */
+.prv-symbol-flash,
+.prv-symbol-flash td {
+  animation: prv-symbol-flash 1.6s ease-out;
+}
+@keyframes prv-symbol-flash {
+  0%,
+  40% {
+    background-color: var(--attention-subtle);
+    box-shadow: inset 3px 0 0 var(--attention-emphasis);
+  }
+}
+.symbol-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--sp-3) var(--sp-4);
+}
+.symbol-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+}
+.symbol-name {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-path);
+  font-weight: 600;
+  color: var(--fg-default);
+  overflow-wrap: anywhere;
+}
+.symbol-side {
+  font-size: var(--fs-ui-sm);
+  color: var(--fg-muted);
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.symbol-section h3 {
+  display: flex;
+  gap: var(--sp-1);
+  align-items: baseline;
+  margin: var(--sp-3) 0 var(--sp-1);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
+.symbol-section h3 span {
+  font-weight: 400;
+}
+.symbol-note {
+  color: var(--fg-muted);
+  font-size: var(--fs-ui-sm);
+  padding: var(--sp-1) 0;
+}
+.symbol-note.is-error {
+  color: var(--danger-fg);
+}
+.symbol-file {
+  margin-top: var(--sp-2);
+}
+.symbol-file-path {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  color: var(--fg-default);
+  white-space: nowrap;
+}
+.symbol-file-dir {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  color: var(--fg-muted);
+  flex-shrink: 1;
+}
+.symbol-file-changed {
+  margin-left: auto;
+  padding-left: var(--sp-2);
+  font-family: var(--ff-sans);
+  font-weight: 400;
+  color: var(--accent-fg);
+}
+.symbol-hits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.symbol-hit {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  width: 100%;
+  min-width: 0;
+  padding: 2px var(--sp-1);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  text-align: left;
+  color: var(--fg-default);
+  cursor: pointer;
+}
+.symbol-hit:hover {
+  background: var(--canvas-emphasis);
+}
+.symbol-hit:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: -2px;
+}
+.symbol-hit.is-origin {
+  box-shadow: inset 2px 0 0 var(--accent-emphasis);
+}
+.symbol-hit-path {
+  flex-shrink: 0;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+}
+.symbol-hit-line {
+  flex-shrink: 0;
+  min-width: 3ch;
+  text-align: right;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  color: var(--fg-subtle);
+}
+.symbol-hit-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+}
+.symbol-hit-text mark {
+  background: var(--attention-subtle);
+  color: inherit;
+  font-weight: 600;
+  border-radius: 2px;
+}
+.symbol-peek {
+  margin: var(--sp-1) 0 var(--sp-2);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.symbol-peek-path {
+  padding: 2px var(--sp-2);
+  font-family: var(--ff-mono);
+  font-size: var(--fs-ui-sm);
+  color: var(--fg-muted);
+  background: var(--canvas-subtle);
+  border-bottom: 1px solid var(--border-muted);
+  overflow-wrap: anywhere;
+}
+.symbol-peek-code {
+  margin: 0;
+  padding: var(--sp-1) 0;
+  overflow-x: auto;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  line-height: var(--fs-code-lh);
+}
+.symbol-peek-line {
+  display: flex;
+  padding-right: var(--sp-2);
+  white-space: pre;
+}
+.symbol-peek-line.is-target {
+  background: var(--attention-subtle);
+}
+.symbol-peek-num {
+  flex-shrink: 0;
+  width: 5ch;
+  padding-right: var(--sp-2);
+  text-align: right;
+  color: var(--fg-subtle);
+  user-select: none;
+}
