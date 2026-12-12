@@ -2671,8 +2671,13 @@ tr.prv-expand-clickable:hover .d2h-info {
   display: flex;
   flex: none;
   gap: 2px;
-  padding: var(--sp-2) var(--sp-3);
-  border-bottom: 1px solid var(--border-default);
+  /* A floating segmented group, set apart from the topbar above it. */
+  align-self: flex-start;
+  margin: var(--sp-3) var(--sp-3) var(--sp-2);
+  padding: 3px;
+  background: var(--canvas-subtle);
+  border: 1px solid var(--border-muted);
+  border-radius: 999px;
 }
 /* Rounded pill tabs: the active one sits on a soft filled pill. */
 .side-tab {
@@ -2687,12 +2692,12 @@ tr.prv-expand-clickable:hover .d2h-info {
 }
 .side-tab:hover {
   color: var(--fg-default);
-  background: var(--canvas-subtle);
 }
 .side-tab.is-active {
   color: var(--fg-default);
   font-weight: 600;
-  background: var(--canvas-emphasis);
+  background: var(--canvas-default);
+  box-shadow: var(--shadow-sm);
 }
 .side-tab:focus-visible {
   outline: 2px solid var(--accent-fg);
