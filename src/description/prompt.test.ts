@@ -42,6 +42,7 @@ test("the prompt is read-only, asks for the PR-body sections, and carries the di
   }
   expect(prompt).toContain("Use diagrams actively");
   expect(prompt).toContain("sequenceDiagram");
+  expect(prompt).toContain("grouped by meaning, not by file");
   expect(prompt).toContain("<diff>\n+added line\n</diff>");
   expect(prompt).toContain("<description>");
 });
