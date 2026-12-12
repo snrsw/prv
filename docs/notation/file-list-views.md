@@ -41,13 +41,14 @@ Hover a node for its full path; click it (or press Enter) to open the file. File
 
 Each changed function is a box, grouped into a dashed box per file with the file name on top. A file sits above the files its functions call into, in rows by the longest such chain, as files do in the Graph view; files whose calls stay inside them come in the last row. Inside a file, callers come before the functions they call, then line order.
 
-| Notation                          | Meaning                                                                  |
-| --------------------------------- | ------------------------------------------------------------------------ |
-| arrow `A → B` between files       | `A` refers to `B`; it leaves the side of `A` that faces `B`              |
-| arc along a file box's right edge | A reference between two functions of one file (or stacked in one column) |
-| blue file box                     | The active file                                                          |
-| blue arrows, light-blue boxes     | References to and from the hovered function, and those functions         |
-| faded box or arrow                | Not connected to the hovered function                                    |
+| Notation                         | Meaning                                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| grey arrow `A → B` between files | A function in `A` refers to one in `B`; one arrow per pair of files, routed through the gaps from the bottom of `A` to the top of `B` |
+| curved grey arrow over the boxes | The reference goes to a file in the same row or above: it closes a cycle                                                              |
+| blue file box                    | The active file                                                                                                                       |
+| blue arrows, light-blue boxes    | References to and from the hovered function, including those inside its file, and those functions; shown only on hover                |
+| blue file arrows                 | Arrows to and from the hovered file box                                                                                               |
+| faded box or arrow               | Not connected to the hovered function or file                                                                                         |
 
 Hover a function for `name — path:line`; click it (or press Enter) to jump to it. Click a file name to open the file. Files whose changed functions call, and are called by, no other changed function are not drawn: their functions are listed under **Unlinked**, with their file name.
 

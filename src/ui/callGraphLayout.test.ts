@@ -45,7 +45,43 @@ describe("layoutCallGraph", () => {
   });
 
   test("one file edge per pair of files with a call between them", () => {
-    expect(layout.fileEdges).toEqual([{ from: "a.ts", to: "b.ts" }]);
+    expect(layout.fileEdges.map(({ from, to }) => ({ from, to }))).toEqual([
+      { from: "a.ts", to: "b.ts" },
+    ]);
+  });
+
+  test("a file arrow that skips rows runs clear of every box", () => {
+    // a → d skips the rows of b and c; a → b → c makes a three-row chain.
+    const l = layoutCallGraph({
+      nodes: [fn("a.ts", "f", 1), fn("b.ts", "g", 1), fn("c.ts", "h", 1), fn("d.ts", "k", 1)],
+      edges: [
+        { from: "a.ts:1", to: "b.ts:1" },
+        { from: "b.ts:1", to: "c.ts:1" },
+        { from: "c.ts:1", to: "d.ts:1" },
+        { from: "a.ts:1", to: "d.ts:1" },
+      ],
+    });
+    const route = l.fileEdges.find((e) => e.from === "a.ts" && e.to === "d.ts")!.points!;
+    const first = route[0]!;
+    const last = route[route.length - 1]!;
+    const a = l.clusters.find((c) => c.path === "a.ts")!;
+    const d = l.clusters.find((c) => c.path === "d.ts")!;
+    expect(first[1]).toBe(a.y + a.h);
+    expect(last[1]).toBe(d.y);
+    // Every segment is straight, and none enters a box but at its two ends.
+    for (let i = 0; i + 1 < route.length; i++) {
+      const [x1, y1] = route[i]!;
+      const [x2, y2] = route[i + 1]!;
+      expect(x1 === x2 || y1 === y2).toBe(true);
+      for (const c of l.clusters) {
+        const crosses =
+          Math.max(x1, x2) > c.x &&
+          Math.min(x1, x2) < c.x + c.w &&
+          Math.max(y1, y2) > c.y &&
+          Math.min(y1, y2) < c.y + c.h;
+        expect(crosses).toBe(false);
+      }
+    }
   });
 
   test("files with no call are listed, not drawn", () => {

@@ -5,14 +5,16 @@ import type { CallGraph } from "../shared/calls";
 import { layoutDepGraph, NODE_H, NODE_W } from "./depGraphLayout";
 
 export type Box = { x: number; y: number; w: number; h: number };
-export type ClusterBox = Box & { path: string };
+export type ClusterBox = Box & { path: string; /** Its row, top first. */ row: number };
 export type FnBox = Box & { id: string; path: string };
+/** A file arrow; `points` is its route through the gaps, or null for one drawn as a curve. */
+export type FileEdge = { from: string; to: string; points: [number, number][] | null };
 export type CallLayout = {
   clusters: ClusterBox[];
   nodes: FnBox[];
   edges: { from: string; to: string }[];
   /** One per pair of files with a call between them, by path. */
-  fileEdges: { from: string; to: string }[];
+  fileEdges: FileEdge[];
   width: number;
   height: number;
   /** Functions of files with no call to or from another changed function. */
@@ -70,6 +72,7 @@ export function layoutCallGraph(graph: CallGraph, maxWidth = Infinity): CallLayo
 
   const clusters: ClusterBox[] = [];
   const nodes: FnBox[] = [];
+  const rows: Row[] = [];
   let y = PAD;
   layers.forEach((layer, i) => {
     if (i > 0) y += GAP_Y - GAP_WRAP;
@@ -78,11 +81,14 @@ export function layoutCallGraph(graph: CallGraph, maxWidth = Infinity): CallLayo
       const rowW = row.length * CLUSTER_W + (row.length - 1) * GAP_X;
       const left = (width - rowW) / 2;
       let rowH = 0;
+      const placedRow: ClusterBox[] = [];
       row.forEach((path, j) => {
         const fns = fnsOf(path);
         const x = left + j * (CLUSTER_W + GAP_X);
         const h = heightOf(fns.length);
-        clusters.push({ path, x, y, w: CLUSTER_W, h });
+        const box = { path, x, y, w: CLUSTER_W, h, row: rows.length };
+        clusters.push(box);
+        placedRow.push(box);
         fns.forEach((id, k) =>
           nodes.push({
             id,
@@ -95,6 +101,7 @@ export function layoutCallGraph(graph: CallGraph, maxWidth = Infinity): CallLayo
         );
         rowH = Math.max(rowH, h);
       });
+      rows.push({ top: y, bottom: y + rowH, boxes: placedRow });
       y += rowH + GAP_WRAP;
     }
   });
@@ -107,11 +114,132 @@ export function layoutCallGraph(graph: CallGraph, maxWidth = Infinity): CallLayo
     clusters,
     nodes,
     edges: graph.edges,
-    fileEdges: fileEdgeList,
+    fileEdges: routeFileEdges(fileEdgeList, clusters, rows, width),
     width,
     height,
     unlinked,
   };
+}
+
+type Row = { top: number; bottom: number; boxes: ClusterBox[] };
+type Edge = { from: string; to: string };
+
+/** Corner radius of a routed arrow, and the spacing between arrows sharing a gap or lane. */
+const STEP = 4;
+
+/**
+ * Orthogonal routes for the file arrows, kept in the gaps so none passes
+ * behind a box. A downward arrow leaves the bottom of its source, runs along
+ * the gap under the source's row, and, when rows lie between, down a lane
+ * clear of every box in them, then along the gap over the target's row and
+ * into the target's top. Arrows at one box edge are spread across it, and
+ * arrows sharing a gap or lane are offset from each other. An arrow to the
+ * same row or one above (a cycle) gets no route; it is drawn as a curve.
+ */
+export function routeFileEdges(
+  edges: Edge[],
+  clusters: ClusterBox[],
+  rows: Row[],
+  width: number,
+): FileEdge[] {
+  const box = new Map(clusters.map((c) => [c.path, c]));
+  const ports = new Map<string, { out: number; in: number }>();
+  const spread = (key: (e: Edge) => string, other: (e: Edge) => string, side: "out" | "in") => {
+    const groups = new Map<string, Edge[]>();
+    for (const e of edges) {
+      const k = key(e);
+      const list = groups.get(k);
+      if (list) list.push(e);
+      else groups.set(k, [e]);
+    }
+    for (const list of groups.values()) {
+      list.sort((a, b) => box.get(other(a))!.x - box.get(other(b))!.x);
+      list.forEach((e, i) => {
+        const k = `${e.from}\0${e.to}`;
+        const p = ports.get(k) ?? { out: 0.5, in: 0.5 };
+        p[side] = (i + 1) / (list.length + 1);
+        ports.set(k, p);
+      });
+    }
+  };
+  spread(
+    (e) => e.from,
+    (e) => e.to,
+    "out",
+  );
+  spread(
+    (e) => e.to,
+    (e) => e.from,
+    "in",
+  );
+
+  // Gap r lies under row r; it and each lane hand out offsets as arrows claim them.
+  const gapMid = (r: number) =>
+    (rows[r]!.bottom + (rows[r + 1]?.top ?? rows[r]!.bottom + GAP_Y)) / 2;
+  const gapRoom = (r: number) =>
+    Math.max(0, ((rows[r + 1]?.top ?? rows[r]!.bottom + GAP_Y) - rows[r]!.bottom) / 2 - STEP);
+  const used = new Map<string, number>();
+  const claim = (key: string, room: number) => {
+    const k = used.get(key) ?? 0;
+    used.set(key, k + 1);
+    const off = Math.ceil(k / 2) * STEP * (k % 2 === 0 ? 1 : -1);
+    return Math.max(-room, Math.min(room, off));
+  };
+  const laneCandidates = (from: number, to: number): number[] => {
+    const xs = [PAD / 2, width - PAD / 2];
+    for (let r = from; r <= to; r++) {
+      const boxes = rows[r]!.boxes;
+      xs.push(boxes[0]!.x - GAP_X / 2);
+      for (const b of boxes) xs.push(b.x + b.w + GAP_X / 2);
+    }
+    return xs.filter(
+      (x) =>
+        x >= 0 &&
+        x <= width &&
+        rows
+          .slice(from, to + 1)
+          .every((row) => row.boxes.every((b) => x < b.x - 2 || x > b.x + b.w + 2)),
+    );
+  };
+
+  return edges.map((e) => {
+    const a = box.get(e.from)!;
+    const b = box.get(e.to)!;
+    if (b.row <= a.row) return { ...e, points: null };
+    const p = ports.get(`${e.from}\0${e.to}`)!;
+    const x1 = a.x + a.w * p.out;
+    const x2 = b.x + b.w * p.in;
+    const g1 = gapMid(a.row) + claim(`g${a.row}`, gapRoom(a.row));
+    if (b.row === a.row + 1) {
+      return {
+        ...e,
+        points: [
+          [x1, a.y + a.h],
+          [x1, g1],
+          [x2, g1],
+          [x2, b.y],
+        ],
+      };
+    }
+    const lanes = laneCandidates(a.row + 1, b.row - 1);
+    const lane =
+      lanes.sort(
+        (u, v) => Math.abs(u - x1) + Math.abs(u - x2) - (Math.abs(v - x1) + Math.abs(v - x2)),
+      )[0] ?? width - PAD / 2;
+    const x = lane + claim(`l${Math.round(lane)}`, GAP_X / 2 - 2);
+    const g2 = gapMid(b.row - 1) + claim(`g${b.row - 1}`, gapRoom(b.row - 1));
+    return {
+      ...e,
+      points: [
+        [x1, a.y + a.h],
+        [x1, g1],
+        [x, g1],
+        [x, g2],
+        [x2, g2],
+        [x2, b.y],
+      ],
+    };
+  });
 }
 
 /** A file's functions, callers before the functions they call (within the file), then by line. */

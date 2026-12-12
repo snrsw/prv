@@ -48,7 +48,6 @@ export function CallGraph({
   }, [activePath]);
 
   const clusterByPath = useMemo(() => new Map(layout.clusters.map((c) => [c.path, c])), [layout]);
-  const ports = useMemo(() => edgePorts(layout.fileEdges, clusterByPath), [layout, clusterByPath]);
   // A hovered file lights the arrows to and from it, and the files at their other end.
   const [hoverFile, setHoverFile] = useState<string | null>(null);
   const fileNeighbours = useMemo(() => {
@@ -116,7 +115,7 @@ export function CallGraph({
                 <path
                   key={`${e.from}\0${e.to}`}
                   className={`dep-edge call-file-edge${lit ? " lit" : dim ? " dimmed" : ""}`}
-                  d={fileEdgePath(a, b, ports)}
+                  d={e.points ? roundedPath(e.points) : cycleEdgePath(a, b)}
                   markerEnd={lit ? "url(#call-arrow-lit)" : "url(#call-arrow)"}
                 />
               );
@@ -226,60 +225,30 @@ export function CallGraph({
   );
 }
 
-type Ports = Map<string, { out: number; in: number }>;
-
-/**
- * Where each file arrow leaves its source and meets its target: the arrows
- * at one box edge are spread across it, in the order of the boxes at their
- * other end, so they don't share a point and cross less.
- */
-function edgePorts(edges: { from: string; to: string }[], boxes: Map<string, ClusterBox>): Ports {
-  const ports: Ports = new Map();
-  const spread = (
-    key: (e: { from: string; to: string }) => string,
-    other: (e: { from: string; to: string }) => string,
-    side: "out" | "in",
-  ) => {
-    const groups = new Map<string, { from: string; to: string }[]>();
-    for (const e of edges) (groups.get(key(e)) ?? groups.set(key(e), []).get(key(e))!).push(e);
-    for (const list of groups.values()) {
-      list.sort((a, b) => boxes.get(other(a))!.x - boxes.get(other(b))!.x);
-      list.forEach((e, i) => {
-        const k = `${e.from}\0${e.to}`;
-        const p = ports.get(k) ?? { out: 0.5, in: 0.5 };
-        p[side] = (i + 1) / (list.length + 1);
-        ports.set(k, p);
-      });
-    }
-  };
-  spread(
-    (e) => e.from,
-    (e) => e.to,
-    "out",
-  );
-  spread(
-    (e) => e.to,
-    (e) => e.from,
-    "in",
-  );
-  return ports;
+/** A routed file arrow: straight runs through the gaps, with rounded corners. */
+function roundedPath(points: [number, number][]): string {
+  const R = 6;
+  let d = `M${points[0]![0]},${points[0]![1]}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [px, py] = points[i - 1]!;
+    const [x, y] = points[i]!;
+    const [nx, ny] = points[i + 1]!;
+    const r = Math.min(R, Math.hypot(x - px, y - py) / 2, Math.hypot(nx - x, ny - y) / 2);
+    const ux = Math.sign(x - px) * r;
+    const uy = Math.sign(y - py) * r;
+    const vx = Math.sign(nx - x) * r;
+    const vy = Math.sign(ny - y) * r;
+    d += ` L${x - ux},${y - uy} Q${x},${y} ${x + vx},${y + vy}`;
+  }
+  const [lx, ly] = points[points.length - 1]!;
+  return `${d} L${lx},${ly}`;
 }
 
 /**
- * A file-to-file arrow. Down to a lower row it runs from the bottom of the
- * caller's box to the top of the callee's; to a box in the same row or above
- * (a cycle) it runs between their headers, from the side facing the target.
+ * An arrow to a file in the same row or one above (a cycle): it runs over
+ * the boxes, between their headers, from the side facing the target.
  */
-function fileEdgePath(a: ClusterBox, b: ClusterBox, ports: Ports): string {
-  const p = ports.get(`${a.path}\0${b.path}`) ?? { out: 0.5, in: 0.5 };
-  if (b.y >= a.y + a.h) {
-    const x1 = a.x + a.w * p.out;
-    const y1 = a.y + a.h;
-    const x2 = b.x + b.w * p.in;
-    const y2 = b.y;
-    const mid = (y1 + y2) / 2;
-    return `M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${y2}`;
-  }
+function cycleEdgePath(a: ClusterBox, b: ClusterBox): string {
   const y1 = a.y + CLUSTER_HEAD / 2;
   const y2 = b.y + CLUSTER_HEAD / 2;
   const right = b.x > a.x;
