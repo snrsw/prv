@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- **Update**: [Code navigation](/concepts/code-navigation.md) — definitions show as multi-line snippets, and long lines in the Symbol tab end in `…`.
+
 - **Creation**: Added [Code navigation](/concepts/code-navigation.md) — click a name to jump to its definition; the side pane's Symbol tab lists definitions and references (#108).
 
 ## 2026-12-12

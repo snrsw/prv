@@ -29,6 +29,8 @@ A lookup on the base side shows a `base` badge next to the name.
 
 The search is search-based, like GitHub's code navigation for most languages. A whole-word `git grep` finds every line that has the name. A line counts as a definition when its shape declares the name, for example `function foo`, `class Foo`, `const foo =`, a method `foo(a) {`, `def foo`, or `func Foo`. Every other line is a reference. There is no type information, so a name declared in several places lists every declaration.
 
+Each definition shows several lines: the declaration and what follows it, up to 8 lines. It stops at the line that closes the declaration at its own indent, at a blank line, or at the next statement at the same level. References show one line each. In the Symbol tab, a line too long for the pane ends in `…` and shows in full on hover.
+
 Results stop after 500 lines. The tab then says it shows the first matches only.
 
 # Where a click jumps
