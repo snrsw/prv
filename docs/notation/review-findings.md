@@ -42,6 +42,8 @@ Each lens reports at most 8 findings per run.
 | error   | `error`          | red    |
 | stopped | `stopped`        | grey   |
 
+While a lens is `queued` or `running`, its row shows its last few activity lines. Each narration line is cut to its first sentence, without code blocks. Once a lens has finished, the row shows only its phase: its findings are the comment threads.
+
 `stopped` means you pressed Stop: it is a cancel, not a failure, so the card shows no error line. The card header reads `stopped` once for the whole run.
 
 While a review runs, the topbar's **Agent review** button shows `Stop ({done}/{total})`. `Clear agent comments ({n})` removes open findings that nobody has replied to.

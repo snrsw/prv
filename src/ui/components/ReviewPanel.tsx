@@ -113,7 +113,11 @@ export function ReviewPanel({
                 : PHASE_LABEL[lens.phase]}
             </span>
             <div className="review-lens-activity">
-              <ChatMessageList messages={lens.activity} streaming={false} />
+              {/* The log is progress: once a lens has finished, its findings
+                  are the comment threads and the pill counts them. */}
+              {(lens.phase === "queued" || lens.phase === "running") && (
+                <ChatMessageList messages={lens.activity} streaming={false} />
+              )}
               {lens.error && <div className="review-lens-error">⚠ {lens.error}</div>}
             </div>
           </div>

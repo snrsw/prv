@@ -1,5 +1,13 @@
 import { test, expect, describe } from "bun:test";
-import { ACTIVITY_CAP, initialRun, reduceReview, stopRun, type ReviewRun } from "./useReview";
+import {
+  ACTIVITY_CAP,
+  initialRun,
+  PROGRESS_MAX,
+  progressLine,
+  reduceReview,
+  stopRun,
+  type ReviewRun,
+} from "./useReview";
 import type { ReviewFinding, ReviewServerFrame } from "../shared/review";
 
 const finding = {} as ReviewFinding; // the reducer only counts findings
@@ -123,6 +131,40 @@ describe("reduceReview — terminal frames", () => {
     expect(reduceReview(run, { type: "busy" })).toBe(run);
     expect(reduceReview(null, { type: "done" })).toBeNull();
     expect(reduceReview(null, { type: "progress", lens: "correctness", text: "x" })).toBeNull();
+  });
+});
+
+describe("progressLine", () => {
+  test("keeps the first sentence of a lens's report, not its findings JSON", () => {
+    const report =
+      'I found four minor issues, none critical. 1. **Fence stripping** breaks.\n```json\n{"findings": []}\n```';
+    expect(progressLine(report)).toBe("I found four minor issues, none critical.");
+  });
+
+  test("flattens Markdown marks and line breaks", () => {
+    expect(progressLine("Checking `server.ts`\nand **store**")).toBe(
+      "Checking server.ts and store",
+    );
+  });
+
+  test("drops an unterminated code block", () => {
+    expect(progressLine("Done.\n```json\n{")).toBe("Done.");
+  });
+
+  test("cuts a long sentence with an ellipsis", () => {
+    const out = progressLine("word ".repeat(80));
+    expect(out.length).toBeLessThanOrEqual(PROGRESS_MAX);
+    expect(out.endsWith("…")).toBe(true);
+  });
+
+  test("a frame that is only a code block adds no line", () => {
+    const run = initialRun(["correctness"]);
+    const next = reduceReview(run, {
+      type: "progress",
+      lens: "correctness",
+      text: "```json\n{}\n```",
+    });
+    expect(next?.lenses.correctness?.activity).toEqual([]);
   });
 });
 

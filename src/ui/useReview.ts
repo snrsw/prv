@@ -81,6 +81,28 @@ export function stopRun(run: ReviewRun): ReviewRun {
   return { ...run, running: false, stopped: true, lenses };
 }
 
+/** How long one lens progress line may get before it is cut. */
+export const PROGRESS_MAX = 140;
+
+/**
+ * One short line of a lens's narration for the review card. A lens's last
+ * message is its whole report, ending in the ```json findings block; the
+ * findings already land as comment threads, so the card keeps only the
+ * first sentence of prose: code blocks are dropped, Markdown marks and line
+ * breaks flattened, and the rest cut with an ellipsis.
+ */
+export function progressLine(text: string): string {
+  const prose = text
+    .replace(/```[\s\S]*?(```|$)/g, " ")
+    .replace(/[*_`]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const sentence = /^(.+?[.!?:])(\s|$)/.exec(prose)?.[1] ?? prose;
+  return sentence.length <= PROGRESS_MAX
+    ? sentence
+    : `${sentence.slice(0, PROGRESS_MAX - 1).trimEnd()}…`;
+}
+
 /** Pure frame reducer. Exported for unit tests. */
 export function reduceReview(run: ReviewRun | null, frame: ReviewServerFrame): ReviewRun | null {
   if (frame.type === "run") return initialRun(frame.lenses);
@@ -108,8 +130,10 @@ export function reduceReview(run: ReviewRun | null, frame: ReviewServerFrame): R
         name: frame.name,
         target: frame.target,
       });
-    case "progress":
-      return withActivity(run, frame.lens, { role: "progress", text: frame.text });
+    case "progress": {
+      const text = progressLine(frame.text);
+      return text ? withActivity(run, frame.lens, { role: "progress", text }) : run;
+    }
     case "findings": {
       const lens = lensOf(run, frame.lens);
       return withLens(run, frame.lens, {
