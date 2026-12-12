@@ -99,7 +99,9 @@
               cp -R ${deps}/node_modules ./node_modules
               chmod -R u+w node_modules
               # KEEP IN SYNC with package.json "build" script (inlined for --define).
-              bun build --compile --target=bun \
+              # --no-compile-autoload-dotenv: otherwise the binary loads the .env of
+              # the repo it runs in and hands its ANTHROPIC_API_KEY etc. to the agent CLI.
+              bun build --compile --target=bun --no-compile-autoload-dotenv \
                 --define PRV_VERSION='"${version}"' \
                 src/cli.ts --outfile dist/prv
               test -s dist/prv
