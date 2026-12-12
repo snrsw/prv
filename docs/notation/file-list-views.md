@@ -1,7 +1,7 @@
 ---
 type: UiNotation
 title: File list views
-description: The sidebar's Tree, Deps, Graph, and Calls views, the Calls tree, and the markers on Deps rows and Graph and Calls nodes.
+description: The sidebar's Tree, Deps, and Calls views, the Graph / Tree switch of Deps and Calls, and the markers on their rows and nodes.
 resource: https://github.com/snrsw/prv/blob/main/src/ui/components/FileTree.tsx
 tags: [ui, file-list]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-13T00:00:00Z }
@@ -9,16 +9,15 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-13T00:00:00Z }
 
 # Views
 
-The **Tree / Deps / Graph / Calls** switch beside the filter picks how the sidebar shows the change. The choice is kept in the browser.
+The **Tree / Deps / Calls** switch beside the filter picks how the sidebar shows the change. Deps and Calls each have a **Graph / Tree** switch at their top: Graph draws boxes and arrows, Tree nests each item under the items that link to it. Each choice is kept in the browser; Deps opens as a tree and Calls as a graph until changed. A choice of the former separate Graph view opens as Deps in Graph mode.
 
-| View  | Arrangement                                                                                                                                       |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tree  | By directory. Single-child directories share one row.                                                                                             |
-| Deps  | By import. Each changed file sits under the changed files that import it, with its directory after the name.                                      |
-| Graph | By import, drawn as boxes and arrows. Files that import sit above the files they import.                                                          |
-| Calls | The changed functions, drawn as boxes and arrows inside one box per file, or as an indented call tree. Callers sit above the functions they call. |
+| View  | Graph                                                                                                       | Tree                                                                                       |
+| ----- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Tree  | —                                                                                                           | By directory. Single-child directories share one row.                                      |
+| Deps  | Changed files as boxes; files that import sit above the files they import ([Graph nodes](#graph-nodes))     | Each changed file under the changed files that import it ([Deps rows](#deps-rows))         |
+| Calls | Changed functions as boxes inside one box per file; callers sit above callees ([Calls nodes](#calls-nodes)) | Each changed function under the changed functions that call it ([Calls tree](#calls-tree)) |
 
-The filter applies to all four; Calls keeps the functions in the files it keeps. In Deps, Graph, and Calls, a filtered-out file breaks the links through it.
+The filter applies to all three; Calls keeps the functions in the files it keeps. In Deps and Calls, a filtered-out file breaks the links through it.
 
 # Graph nodes
 
@@ -39,7 +38,7 @@ Hover a node for its full path; click it (or press Enter) to open the file. File
 
 # Calls nodes
 
-Each changed function is a box, grouped into a dashed box per file with the file name on top. A file sits above the files its functions call into, in rows by the longest such chain, as files do in the Graph view; files whose calls stay inside them come in the last row. Inside a file, callers come before the functions they call, then line order.
+Each changed function is a box, grouped into a dashed box per file with the file name on top. A file sits above the files its functions call into, in rows by the longest such chain, as files do in the Deps graph; files whose calls stay inside them come in the last row. Inside a file, callers come before the functions they call, then line order.
 
 | Notation                         | Meaning                                                                                                                               |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -54,7 +53,7 @@ Hover a function for `name — path:line`; click it (or press Enter) to jump to 
 
 ## Calls tree
 
-The **Graph / Tree** switch at the top of the Calls view picks between the boxes above and an indented call tree; the choice is kept in the browser. The tree follows the [Deps rows](#deps-rows) rules, over functions instead of files: roots are changed functions no other changed function refers to, and under each row come the changed functions it refers to, one level deeper, so a row's indent is its depth in the call chain. Rows sort by file (test files last), then line.
+Calls in Tree mode is an indented call tree. It follows the [Deps rows](#deps-rows) rules, over functions instead of files: roots are changed functions no other changed function refers to, and under each row come the changed functions it refers to, one level deeper, so a row's indent is its depth in the call chain. Rows sort by file (test files last), then line.
 
 | Notation                   | Meaning                                                                 |
 | -------------------------- | ----------------------------------------------------------------------- |

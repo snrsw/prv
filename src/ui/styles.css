@@ -908,13 +908,13 @@ html.prv-col-resize * {
   outline-offset: -2px;
 }
 
-/* Calls view: the Graph | Tree switch, and the Tree mode's function rows. */
-.calls-mode-toggle {
+/* Deps and Calls views: the Graph | Tree switch; the Calls tree's function rows. */
+.link-mode-toggle {
   display: flex;
   width: max-content;
   margin: 8px 12px 4px;
 }
-.calls-mode-toggle button {
+.link-mode-toggle button {
   height: 22px;
 }
 .call-row-name {

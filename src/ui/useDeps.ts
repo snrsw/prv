@@ -2,48 +2,6 @@ import { useEffect, useState } from "react";
 import type { DepEdges } from "../deps/graph";
 import type { FileDiff } from "./types";
 
-export type FileView = "tree" | "deps" | "graph" | "calls";
-
-const FILE_VIEW_KEY = "prv:fileView";
-
-export function readFileView(): FileView {
-  try {
-    const v = window.localStorage.getItem(FILE_VIEW_KEY);
-    return v === "deps" || v === "graph" || v === "calls" ? v : "tree";
-  } catch {
-    return "tree";
-  }
-}
-
-export function writeFileView(view: FileView): void {
-  try {
-    window.localStorage.setItem(FILE_VIEW_KEY, view);
-  } catch {
-    /* localStorage unavailable; the choice lasts for this page only */
-  }
-}
-
-/** How the Calls view shows the call graph: boxes and arrows, or an indented call tree. */
-export type CallsMode = "graph" | "tree";
-
-const CALLS_MODE_KEY = "prv:callsMode";
-
-export function readCallsMode(): CallsMode {
-  try {
-    return window.localStorage.getItem(CALLS_MODE_KEY) === "tree" ? "tree" : "graph";
-  } catch {
-    return "graph";
-  }
-}
-
-export function writeCallsMode(mode: CallsMode): void {
-  try {
-    window.localStorage.setItem(CALLS_MODE_KEY, mode);
-  } catch {
-    /* localStorage unavailable; the choice lasts for this page only */
-  }
-}
-
 export type Fetched<T> =
   | { kind: "loading" }
   | { kind: "ready"; data: T }

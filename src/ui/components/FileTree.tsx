@@ -5,18 +5,16 @@ import { subtreeOpenCount } from "../progress";
 import { fileTotals } from "../totals";
 import { buildDepForest, type DepNode } from "../depForest";
 import { splitPath } from "../paths";
+import { useDeps, useFetched, type DepsState, type Fetched } from "../useDeps";
 import {
-  readCallsMode,
   readFileView,
-  useDeps,
-  useFetched,
-  writeCallsMode,
+  readLinkMode,
   writeFileView,
-  type CallsMode,
-  type DepsState,
-  type Fetched,
+  writeLinkMode,
   type FileView,
-} from "../useDeps";
+  type LinkMode,
+  type LinkView,
+} from "../fileView";
 import { buildCallForest } from "../callForest";
 import type { CallGraph as CallGraphData, FnNode } from "../../shared/calls";
 import { StatusIcon } from "./StatusIcon";
@@ -122,7 +120,15 @@ export function FileTree({
     setView(v);
     writeFileView(v);
   };
-  const deps = useDeps(depsUrl, files, view === "deps" || view === "graph");
+  const [modes, setModes] = useState<Record<LinkView, LinkMode>>(() => ({
+    deps: readLinkMode("deps"),
+    calls: readLinkMode("calls"),
+  }));
+  const chooseMode = (v: LinkView) => (m: LinkMode) => {
+    setModes((s) => ({ ...s, [v]: m }));
+    writeLinkMode(v, m);
+  };
+  const deps = useDeps(depsUrl, files, view === "deps");
   const calls = useFetched<CallGraphData>(callsUrl, files, view === "calls");
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase();
@@ -158,23 +164,15 @@ export function FileTree({
           <button
             type="button"
             aria-pressed={view === "deps"}
-            title="Nest each file under the changed files that import it"
+            title="Show how the changed files import each other"
             onClick={() => chooseView("deps")}
           >
             Deps
           </button>
           <button
             type="button"
-            aria-pressed={view === "graph"}
-            title="Draw the changed files as an import graph"
-            onClick={() => chooseView("graph")}
-          >
-            Graph
-          </button>
-          <button
-            type="button"
             aria-pressed={view === "calls"}
-            title="Draw the changed functions as a call graph"
+            title="Show how the changed functions call each other"
             onClick={() => chooseView("calls")}
           >
             Calls
@@ -182,22 +180,39 @@ export function FileTree({
         </div>
       </div>
       {view === "calls" ? (
-        <CallsView
-          calls={calls}
-          paths={filteredPaths}
-          activePath={activePath}
-          onSelectLine={onSelectLine}
-          onSelect={onSelect}
-        />
-      ) : view === "graph" ? (
-        <GraphView
-          files={filtered}
-          deps={deps}
-          onSelect={onSelect}
-          activePath={activePath}
-          meta={meta}
-        />
-      ) : view === "tree" ? (
+        <>
+          <ModeToggle view="calls" mode={modes.calls} onChange={chooseMode("calls")} />
+          <CallsView
+            calls={calls}
+            mode={modes.calls}
+            paths={filteredPaths}
+            activePath={activePath}
+            onSelectLine={onSelectLine}
+            onSelect={onSelect}
+          />
+        </>
+      ) : view === "deps" ? (
+        <>
+          <ModeToggle view="deps" mode={modes.deps} onChange={chooseMode("deps")} />
+          {modes.deps === "graph" ? (
+            <GraphView
+              files={filtered}
+              deps={deps}
+              onSelect={onSelect}
+              activePath={activePath}
+              meta={meta}
+            />
+          ) : (
+            <DepList
+              files={filtered}
+              deps={deps}
+              onSelect={onSelect}
+              activePath={activePath}
+              meta={meta}
+            />
+          )}
+        </>
+      ) : (
         <ul className="file-tree">
           {tree.map((node) => (
             <TreeItem
@@ -210,14 +225,6 @@ export function FileTree({
             />
           ))}
         </ul>
-      ) : (
-        <DepList
-          files={filtered}
-          deps={deps}
-          onSelect={onSelect}
-          activePath={activePath}
-          meta={meta}
-        />
       )}
     </>
   );
@@ -385,25 +392,64 @@ function UnlinkedSection({
   );
 }
 
+const MODE_TITLE: Record<LinkView, Record<LinkMode, string>> = {
+  deps: {
+    graph: "Draw the imports as boxes and arrows",
+    tree: "Nest each file under the changed files that import it",
+  },
+  calls: {
+    graph: "Draw the calls as boxes and arrows, grouped by file",
+    tree: "Nest each function under the changed functions that call it",
+  },
+};
+
+/** The Graph | Tree switch at the top of the Deps and Calls views. */
+function ModeToggle({
+  view,
+  mode,
+  onChange,
+}: {
+  view: LinkView;
+  mode: LinkMode;
+  onChange: (mode: LinkMode) => void;
+}) {
+  return (
+    <div
+      className="file-view-toggle link-mode-toggle"
+      role="group"
+      aria-label={view === "deps" ? "Import layout" : "Call layout"}
+    >
+      {(["graph", "tree"] as const).map((m) => (
+        <button
+          key={m}
+          type="button"
+          aria-pressed={mode === m}
+          title={MODE_TITLE[view][m]}
+          onClick={() => onChange(m)}
+        >
+          {m === "graph" ? "Graph" : "Tree"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** The Calls view: the call graph of the changed functions in the files the filter keeps. */
 function CallsView({
   calls,
+  mode,
   paths,
   activePath,
   onSelectLine,
   onSelect,
 }: {
   calls: Fetched<CallGraphData>;
+  mode: LinkMode;
   paths: Set<string>;
   activePath: string | null;
   onSelectLine: (path: string, line: number) => void;
   onSelect: (path: string) => void;
 }) {
-  const [mode, setMode] = useState<CallsMode>(readCallsMode);
-  const chooseMode = (m: CallsMode) => {
-    setMode(m);
-    writeCallsMode(m);
-  };
   const graph = useMemo(() => {
     if (calls.kind !== "ready") return null;
     const nodes = calls.data.nodes.filter((n) => paths.has(n.path));
@@ -414,28 +460,6 @@ function CallsView({
   if (calls.kind === "error") return <div className="sidebar-empty error">{calls.message}</div>;
   return (
     <>
-      <div
-        className="file-view-toggle calls-mode-toggle"
-        role="group"
-        aria-label="Call graph layout"
-      >
-        <button
-          type="button"
-          aria-pressed={mode === "graph"}
-          title="Draw the calls as boxes and arrows, grouped by file"
-          onClick={() => chooseMode("graph")}
-        >
-          Graph
-        </button>
-        <button
-          type="button"
-          aria-pressed={mode === "tree"}
-          title="Nest each function under the changed functions that call it"
-          onClick={() => chooseMode("tree")}
-        >
-          Tree
-        </button>
-      </div>
       {mode === "tree" ? (
         <CallTree graph={graph!} activePath={activePath} onSelect={onSelectLine} />
       ) : (
