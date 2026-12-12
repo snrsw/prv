@@ -2421,15 +2421,24 @@ tr.prv-expand-clickable:hover .d2h-info {
   gap: 2px;
   padding: 0 var(--sp-1) var(--sp-2);
   border-bottom: 1px solid var(--border-muted);
-  font-size: var(--fs-ui-sm);
+  font-size: 11px;
   color: var(--fg-muted);
+}
+/* The lens lines reuse the chat activity rows; keep them at the bar's size. */
+.review-bar .chat-progress,
+.review-bar .chat-activity {
+  font-size: inherit;
+}
+.review-bar-title svg {
+  width: 12px;
+  height: 12px;
 }
 .review-bar-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--sp-1) var(--sp-3);
-  min-height: 28px;
+  min-height: 24px;
 }
 .review-bar-title {
   display: inline-flex;
