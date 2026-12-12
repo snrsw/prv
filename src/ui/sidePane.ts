@@ -19,6 +19,15 @@ export function toggleSideTab(state: SidePaneState, tab: SideTab): SidePaneState
 }
 
 /**
+ * The pane toggle at the topbar's right end, like the file-tree toggle at its
+ * left: it opens or closes the pane and leaves the tab as it was, so the pane
+ * reopens on the tab you last used.
+ */
+export function togglePane(state: SidePaneState): SidePaneState {
+  return { ...state, open: !state.open };
+}
+
+/**
  * The tab to show when `tab` is asked for but may not exist. Without a change
  * description to show (`prv <path>` viewing plain files) there is no Overview
  * tab, so Chat stands in.

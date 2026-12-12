@@ -10,6 +10,7 @@ import { SidePane } from "./components/SidePane";
 import {
   availableTab,
   readOverviewAutoOpen,
+  togglePane,
   toggleSideTab,
   writeOverviewAutoOpen,
   type SidePaneState,
@@ -760,6 +761,18 @@ export function App() {
           >
             ?
           </button>
+          {/* Mirrors the file-tree toggle at the left end: opens or closes the
+              side pane on the tab last used. */}
+          <button
+            type="button"
+            className="sidebar-toggle"
+            aria-label={sideOpen ? "Hide side pane" : "Show side pane"}
+            title={sideOpen ? "Hide side pane" : "Show side pane (Overview, Chat)"}
+            aria-pressed={sideOpen}
+            onClick={() => applySide(togglePane({ open: side.open, tab: sideTab }))}
+          >
+            <SidePaneIcon />
+          </button>
         </div>
       </header>
 
@@ -917,6 +930,15 @@ function PanelResizer({ panel, label }: { panel: ResizablePanel; label: string }
       tabIndex={0}
       {...panel.resizerProps}
     />
+  );
+}
+
+/** SidebarIcon mirrored: the narrow column on the right, for the side pane. */
+function SidePaneIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M2 2h12v12H2V2zm1 1v10h5V3H3zm6 0v10h4V3H9z" />
+    </svg>
   );
 }
 

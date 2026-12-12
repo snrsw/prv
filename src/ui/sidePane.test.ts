@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { availableTab, descriptionSummary, SUMMARY_MAX, toggleSideTab } from "./sidePane";
+import {
+  availableTab,
+  descriptionSummary,
+  SUMMARY_MAX,
+  togglePane,
+  toggleSideTab,
+} from "./sidePane";
 
 describe("toggleSideTab", () => {
   test("opens a closed pane on the asked tab", () => {
@@ -21,6 +27,13 @@ describe("toggleSideTab", () => {
       open: true,
       tab: "chat",
     });
+  });
+});
+
+describe("togglePane", () => {
+  test("opens and closes the pane, keeping the last tab", () => {
+    expect(togglePane({ open: false, tab: "overview" })).toEqual({ open: true, tab: "overview" });
+    expect(togglePane({ open: true, tab: "chat" })).toEqual({ open: false, tab: "chat" });
   });
 });
 

@@ -35,7 +35,7 @@ Generate rejects rather than truncates because a cut-off description would read 
 
 # Overview pane
 
-The description is read in the **Overview tab of the side pane**, next to the diff, so its review guide stays beside the code while you scroll. The pane's other tab is [Diff chat](/concepts/diff-chat.md); both stay loaded when you switch, and the pane is resized by dragging its edge.
+The description is read in the **Overview tab of the side pane**, next to the diff, so its review guide stays beside the code while you scroll. The pane's other tab is [Diff chat](/concepts/diff-chat.md); both stay loaded when you switch, and the pane is resized by dragging its edge. The icon at the topbar's right end, a mirror of the file-tree toggle at its left, opens or closes the pane on the tab you last used.
 
 The tab renders the description as Markdown. **A ` ```mermaid ` code block renders as a diagram**; one mermaid cannot parse stays as code with the error under it. The diagram's SVG is sanitized like the rest of the Markdown, so labels are plain text. The File view renders mermaid in Markdown files the same way. **Clicking a diagram shows it full size over the page**; Esc, × or a click outside closes it.
 

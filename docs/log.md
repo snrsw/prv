@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- **Update**: [Change description](/concepts/change-description.md) — a side-pane toggle icon at the topbar's right end, mirroring the file-tree toggle, opens or closes the pane on the last-used tab.
+
 - **Update**: [Change description](/concepts/change-description.md) — the description moved from a card above the diff to the side pane's Overview tab, next to Chat. A one-line Overview card stays above the diff; a description opens the tab on page load until you hide it; a diagram opens full size on click. Updated [Diff chat](/concepts/diff-chat.md), [Keyboard shortcuts](/notation/keyboard-shortcuts.md) (`o`) and [Agent activity](/notation/agent-activity.md).
 
 - **Update**: Topbar regrouped: the stats sit beside the base/compare pickers, Refresh is an icon button (↻), **Review** is now **Agent review**, and **Finish review** is the one primary button, green with a pending-count pill. Updated [Agent review](/concepts/agent-review.md), [Finish review](/concepts/finish-review.md), [Change description](/concepts/change-description.md) and [Comment states](/notation/comment-states.md).
