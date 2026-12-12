@@ -17,6 +17,7 @@ import type { BatchResult } from "../shared/batch";
 import type { Comment } from "../shared/comments";
 import { applyBatchResults, pendingComments } from "./batchComments";
 import { documentOrder, nextCommentTarget } from "./commentNav";
+import { groupCommentsByFile, NO_COMMENTS } from "./commentsByFile";
 import { isTypingTarget, shortcutFor } from "./keys";
 import { drawerWidth, useLayout } from "./layout";
 import { isOpenFinding, openCommentsByFile, openFindingsBySeverity, viewedCount } from "./progress";
@@ -393,6 +394,14 @@ export function App() {
 
   const totals = useMemo(() => (files ? sumTotals(files) : { adds: 0, dels: 0 }), [files]);
 
+  // One stable array per file, so a memoized card re-renders (and re-anchors
+  // its threads) only when its own comments change, not on every App render.
+  const commentsByFileRef = useRef(new Map<string, Comment[]>());
+  const commentsByFile = useMemo(() => {
+    commentsByFileRef.current = groupCommentsByFile(comments, commentsByFileRef.current);
+    return commentsByFileRef.current;
+  }, [comments]);
+
   const onSelect = useCallback(
     (path: string) => {
       setActivePath(path);
@@ -764,13 +773,13 @@ export function App() {
               mode={mode}
               anchorId={pathToAnchor(file.path)}
               outputFormat={diffOutputFormat}
-              comments={comments.filter((c) => c.file === file.path)}
+              comments={commentsByFile.get(file.path) ?? NO_COMMENTS}
               addComment={addComment}
               updateComment={updateComment}
               removeComment={removeComment}
               onApplied={refreshDiff}
               ui={fileUi[file.path] ?? EMPTY_UI}
-              setUi={(patch) => setFileUi(file.path, patch)}
+              setUi={setFileUi}
               focusedCommentId={focusedCommentId}
               batchRunning={batchRunning}
             />
