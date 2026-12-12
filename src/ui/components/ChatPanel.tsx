@@ -3,34 +3,34 @@ import { AGENT_LABELS, DEFAULT_CHAT_AGENT } from "../../shared/chat";
 import { summarizeChatSettings, useChatSettings } from "../chatSettings";
 import { resolveOption, useChatModels } from "../chatModels";
 import { isSubmitKey } from "../keys";
-import { drawerWidth } from "../layout";
 import { useDiffChat } from "../useDiffChat";
 import { ChatMessageList } from "./ChatMessageList";
 import { ChatSettings } from "./ChatSettings";
 import { GearIcon } from "./icons";
 import type { FileDiff } from "../types";
 
+/** Starter questions shown in an empty chat. */
+const CHAT_EXAMPLES = [
+  "Summarize what this diff changes",
+  "Which change is the riskiest?",
+  "What tests would cover this?",
+];
+
 function assembleDiff(files: FileDiff[] | null): string {
   return (files ?? []).map((f) => f.raw).join("\n");
 }
 
-export function ChatPanel({
-  files,
-  open,
-  width,
-  drawer,
-}: {
-  files: FileDiff[] | null;
-  open: boolean;
-  width: number;
-  /** Compact layout (#60): the panel floats over the diff instead of beside it. */
-  drawer: boolean;
-}) {
+/**
+ * The Chat tab of the side pane. It stays mounted while the Overview tab
+ * shows, so a conversation (and a streaming answer) survives a tab switch.
+ */
+export function ChatPanel({ files }: { files: FileDiff[] | null }) {
   const { messages, streaming, stalled, send, stop, reset } = useDiffChat();
   const [settings] = useChatSettings();
   const agentLabel = AGENT_LABELS[settings.agent ?? "claude"];
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const onSend = () => {
     if (input.trim() === "" || streaming) return;
@@ -43,14 +43,7 @@ export function ChatPanel({
   }, [messages]);
 
   return (
-    <aside
-      className={"chat-panel" + (drawer ? " is-drawer" : "")}
-      style={
-        drawer
-          ? { display: open ? "flex" : "none", width: drawerWidth(width) }
-          : { display: open ? "flex" : "none", flexBasis: width }
-      }
-    >
+    <div className="chat-pane">
       <div className="chat-header">
         <span className="chat-title">Ask about this diff</span>
         <button
@@ -66,7 +59,25 @@ export function ChatPanel({
       <div className="chat-messages">
         {messages.length === 0 && (
           <div className="chat-empty">
-            Ask questions about the changes — answers come from your local {agentLabel}, read-only.
+            <p className="chat-empty-lead">
+              Ask about the changes. Your local {agentLabel} answers, read-only.
+            </p>
+            <div className="chat-empty-examples" aria-label="Example questions">
+              {/* Fills the input rather than sending: a question costs an agent turn. */}
+              {CHAT_EXAMPLES.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  className="chat-example"
+                  onClick={() => {
+                    setInput(q);
+                    inputRef.current?.focus();
+                  }}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         <ChatMessageList messages={messages} streaming={streaming} stalled={stalled} />
@@ -75,6 +86,7 @@ export function ChatPanel({
 
       <div className="chat-input-row">
         <textarea
+          ref={inputRef}
           className="chat-input"
           value={input}
           placeholder="Ask about the diff…"
@@ -112,7 +124,7 @@ export function ChatPanel({
           )}
         </div>
       </div>
-    </aside>
+    </div>
   );
 }
 

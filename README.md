@@ -65,7 +65,7 @@ With Codex, read-only chat runs `codex exec` in its `read-only` sandbox, and "Se
 
 ### Agent review
 
-The **Review** button in the topbar runs three read-only review agents in parallel over the current diff — correctness, silent failures, and test coverage. Their findings land as inline review comments, anchored to the diff lines they cite (with severity and lens badges). Each one is a normal comment thread: reply to it with "Send now" (the agent fixes it or answers) or "Add to batch" (for Finish review), resolve or delete it. Re-running a review stacks new comments; "Clear agent comments" removes open ones no human has replied to. Stop cancels an in-flight run.
+The **Agent review** button in the topbar runs three read-only review agents in parallel over the current diff — correctness, silent failures, and test coverage. Their findings land as inline review comments, anchored to the diff lines they cite (with severity and lens badges). Each one is a normal comment thread: reply to it with "Send now" (the agent fixes it or answers) or "Add to batch" (for Finish review), resolve or delete it. Re-running a review stacks new comments; The flat Agent review bar above the diff counts open findings by severity, steps through them (↑/↓), and **Clear** removes open ones no human has replied to. Stop cancels an in-flight run.
 
 Like the diff chat, this needs the selected agent's CLI installed and logged in — Claude Code (`claude`) or Codex (`codex`). Each review spawns three runs of that CLI over the whole diff.
 
@@ -76,13 +76,13 @@ Each thread has one split send button; the caret next to it picks the action, an
 - **Add to batch** (the default) just saves your note; the thread shows a `pending` badge.
 - **Send now** runs the agent on this thread at once. The agent decides whether the comment asks for a change: if so it edits the files, otherwise it only answers. The diff refreshes when the run ends. On a pending thread, Send now with an empty input sends the saved comment alone.
 
-When you are done reading, **Finish review (n)** in the topbar lists every pending thread — hand-written comments and your replies to agent findings alike — with an optional note for the whole batch, and sends them to the agent in one apply-mode run. The agent edits the files, then answers each thread: its reply lands on the thread, and a thread it considers addressed is resolved (Reopen is one click). The diff refreshes when the run ends; Stop cancels it.
+When you are done reading, **Finish review** (the topbar's green button, with the pending count) lists every pending thread — hand-written comments and your replies to agent findings alike — with an optional note for the whole batch, and sends them to the agent in one apply-mode run. The agent edits the files, then answers each thread: its reply lands on the thread, and a thread it considers addressed is resolved (Reopen is one click). The diff refreshes when the run ends; Stop cancels it.
 
 A thread is _pending_ when it is open and its last message is yours.
 
 ### Overview (change description)
 
-The **Overview** pane at the top of the diff shows a PR-body-like description of the changes — summary and what changed, plus data flow, dependencies, and blast radius when they apply — rendered as Markdown (` ```mermaid ` blocks become diagrams), with when it was last updated. It is one file per repository, `.prv/description.md`, written by an agent with `prv describe` (see below), by **Generate** (the selected agent drafts it read-only from the current diff, following a prompt you can edit; Stop cancels), or by hand with **Edit**. prv re-reads it on Refresh and when the tab regains focus, so a description an agent writes while prv is open shows up without a restart. The pane collapses with its chevron.
+The **Overview** tab of the side pane (next to Chat) shows, beside the diff, a PR-body-like description of the changes — summary and what changed, plus data flow, dependencies, and blast radius when they apply — rendered as Markdown (` ```mermaid ` blocks become diagrams), with when it was last updated. It is one file per repository, `.prv/description.md`, written by an agent with `prv describe` (see below), by **Generate** (the selected agent drafts it read-only from the current diff, following a prompt you can edit; Stop cancels), or by hand with **Edit**. prv re-reads it on Refresh and when the tab regains focus, so a description an agent writes while prv is open shows up without a restart. `o` opens or hides the tab; on page load a description opens the tab, until you hide it. Clicking a diagram shows it full size.
 
 ## Use with Claude Code
 

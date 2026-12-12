@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { DEFAULT_DESCRIBE_INSTRUCTIONS, type Description } from "../../shared/description";
 import { formatUpdatedAt, type DescribeRun } from "../useDescription";
 import { ChatMessageList } from "./ChatMessageList";
-import { ChevronDown, ChevronRight } from "./icons";
 import { Markdown } from "./Markdown";
 
-const COLLAPSED_KEY = "prv:overviewCollapsed";
 const INSTRUCTIONS_KEY = "prv:describeInstructions";
 
 function readInstructions(): string {
@@ -26,23 +25,28 @@ function writeInstructions(value: string): void {
   }
 }
 
-function readCollapsed(): boolean {
-  try {
-    return window.localStorage.getItem(COLLAPSED_KEY) === "1";
-  } catch {
-    return false;
-  }
+/** Re-render once a minute so "updated 5 min ago" stays true. */
+function useMinuteTick(): void {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setTick((t) => t + 1), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 }
 
 /**
- * The Overview pane at the top of the diff: the change description rendered
- * as Markdown, like a pull request body. It has five faces — the description,
- * an empty state that explains `prv describe`, a textarea while editing, the
- * Generate prompt (editable, remembered in localStorage), and the agent's
- * activity while Generate runs. The description itself is owned
- * by useDescription; the pane only keeps its collapsed flag, the draft and the prompt.
+ * The Overview tab of the side pane: the change description rendered as
+ * Markdown, like a pull request body, in a column that scrolls on its own so
+ * its review guide stays beside the code. It has five faces — the
+ * description, an empty state, a textarea while editing, the Generate prompt
+ * (editable, remembered in localStorage), and the agent's activity while
+ * Generate runs. The description itself is owned by useDescription; the pane
+ * only keeps the draft and the prompt.
+ *
+ * A diagram is often wider than the pane: clicking one shows it full size
+ * over the page.
  */
-export function OverviewPanel({
+export function OverviewPane({
   description,
   run,
   saveError,
@@ -63,43 +67,22 @@ export function OverviewPanel({
   onDismissRun: () => void;
   onSave: (markdown: string) => Promise<boolean>;
 }) {
-  const [collapsed, setCollapsed] = useState(readCollapsed);
+  useMinuteTick();
   const [draft, setDraft] = useState<string | null>(null);
   // The Generate prompt while it is open for editing; null = closed.
   const [prompt, setPrompt] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // The diagram shown full size, as sanitized SVG markup from the rendered body.
+  const [zoomed, setZoomed] = useState<string | null>(null);
   const running = run !== null && run.running;
   const editing = draft !== null || prompt !== null;
   const endRef = useRef<HTMLDivElement>(null);
-  // Re-render once a minute so "updated 5 min ago" stays true.
-  const [, setTick] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setTick((t) => t + 1), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(COLLAPSED_KEY, collapsed ? "1" : "0");
-    } catch {
-      /* localStorage unavailable; keep the in-memory value */
-    }
-  }, [collapsed]);
 
   // Follow the activity as it streams, like the Finish review card.
   useEffect(() => {
     if (running) endRef.current?.scrollIntoView({ block: "nearest" });
   }, [run?.activity, running]);
 
-  const startEdit = () => {
-    setCollapsed(false);
-    setDraft(description?.markdown ?? "");
-  };
-  const openPrompt = () => {
-    setCollapsed(false);
-    setPrompt(readInstructions());
-  };
   const generate = () => {
     if (prompt === null || prompt.trim() === "") return;
     writeInstructions(prompt);
@@ -115,142 +98,190 @@ export function OverviewPanel({
   };
 
   return (
-    <section className="review-card overview-card" aria-label="Overview">
-      <header className="review-card-header">
-        <button
-          type="button"
-          className="overview-toggle"
-          aria-expanded={!collapsed}
-          onClick={() => setCollapsed((c) => !c)}
-        >
-          <span className="overview-chevron" aria-hidden="true">
-            {collapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
-          </span>
-          <span className="review-card-title">Overview</span>
-        </button>
-        {running && <span className="review-card-running">generating…</span>}
-        {!running && description && (
-          <span className="overview-updated" title={description.updatedAt}>
-            {formatUpdatedAt(description.updatedAt)}
-          </span>
-        )}
-        <span className="review-card-spacer" />
+    <div className="overview-pane">
+      <div className="chat-header">
+        <span className="overview-pane-status">
+          {running ? (
+            <span className="review-card-running">generating…</span>
+          ) : description ? (
+            <span className="overview-updated" title={description.updatedAt}>
+              {formatUpdatedAt(description.updatedAt)}
+            </span>
+          ) : null}
+        </span>
         {!editing &&
           (running ? (
-            <button type="button" className="prv-thread-btn" onClick={onStop}>
+            <button type="button" className="chat-reset" onClick={onStop}>
               Stop
             </button>
           ) : (
-            <>
-              <button type="button" className="prv-thread-btn" onClick={startEdit}>
+            <span className="overview-pane-actions">
+              <button
+                type="button"
+                className="chat-reset"
+                onClick={() => setDraft(description?.markdown ?? "")}
+              >
                 Edit
               </button>
               <button
                 type="button"
-                className="prv-thread-btn"
+                className="chat-reset"
                 disabled={!canGenerate}
                 title="Ask the selected agent to describe the current diff"
-                onClick={openPrompt}
+                onClick={() => setPrompt(readInstructions())}
               >
                 {description ? "Regenerate" : "Generate"}
               </button>
-            </>
+            </span>
           ))}
-      </header>
+      </div>
 
-      {!collapsed && (
-        <>
-          {run && !running && run.error && (
-            <div className="batch-summary">
-              <span className="batch-summary-error">⚠ {run.error}</span>
-              <span className="review-card-spacer" />
-              <button type="button" className="prv-thread-btn" onClick={onDismissRun}>
-                Dismiss
+      <div className="overview-pane-scroll">
+        {run && !running && run.error && (
+          <div className="batch-summary">
+            <span className="batch-summary-error">⚠ {run.error}</span>
+            <span className="review-card-spacer" />
+            <button type="button" className="prv-thread-btn" onClick={onDismissRun}>
+              Dismiss
+            </button>
+          </div>
+        )}
+        {running && (
+          <div className="batch-activity">
+            <ChatMessageList messages={run.activity} streaming={false} />
+            {run.activity.length === 0 && <span className="batch-note">starting the agent…</span>}
+            <div ref={endRef} />
+          </div>
+        )}
+        {prompt !== null ? (
+          <div className="batch-form overview-form">
+            <label className="batch-note" htmlFor="overview-prompt">
+              Prompt — what the agent should write. The diff and the read-only rule are added for
+              you.
+            </label>
+            <textarea
+              id="overview-prompt"
+              className="chat-input overview-input"
+              rows={10}
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+            />
+            <div className="prv-thread-confirm-actions">
+              <button
+                type="button"
+                className="chat-send"
+                disabled={prompt.trim() === ""}
+                onClick={generate}
+              >
+                Generate
+              </button>
+              <button
+                type="button"
+                className="prv-thread-btn"
+                disabled={prompt === DEFAULT_DESCRIBE_INSTRUCTIONS}
+                onClick={() => setPrompt(DEFAULT_DESCRIBE_INSTRUCTIONS)}
+              >
+                Reset to default
+              </button>
+              <button type="button" className="prv-thread-btn" onClick={() => setPrompt(null)}>
+                Cancel
               </button>
             </div>
-          )}
-          {running && (
-            <div className="batch-activity">
-              <ChatMessageList messages={run.activity} streaming={false} />
-              {run.activity.length === 0 && <span className="batch-note">starting the agent…</span>}
-              <div ref={endRef} />
+          </div>
+        ) : draft !== null ? (
+          <div className="batch-form overview-form">
+            <textarea
+              className="chat-input overview-input"
+              aria-label="Description (Markdown)"
+              rows={16}
+              placeholder="## Aim&#10;&#10;## What changes&#10;&#10;## Behavior&#10;&#10;## Review guide"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+            {saveError && <span className="batch-summary-error">⚠ {saveError}</span>}
+            <div className="prv-thread-confirm-actions">
+              <button
+                type="button"
+                className="chat-send"
+                disabled={saving || draft.trim() === ""}
+                onClick={save}
+              >
+                {saving ? "Saving…" : "Save"}
+              </button>
+              <button type="button" className="prv-thread-btn" onClick={() => setDraft(null)}>
+                Cancel
+              </button>
             </div>
-          )}
-          {prompt !== null ? (
-            <div className="batch-form overview-form">
-              <label className="batch-note" htmlFor="overview-prompt">
-                Prompt — what the agent should write. The diff and the read-only rule are added for
-                you.
-              </label>
-              <textarea
-                id="overview-prompt"
-                className="chat-input overview-input"
-                rows={10}
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-              />
-              <div className="prv-thread-confirm-actions">
-                <button
-                  type="button"
-                  className="chat-send"
-                  disabled={prompt.trim() === ""}
-                  onClick={generate}
-                >
-                  Generate
-                </button>
-                <button
-                  type="button"
-                  className="prv-thread-btn"
-                  disabled={prompt === DEFAULT_DESCRIBE_INSTRUCTIONS}
-                  onClick={() => setPrompt(DEFAULT_DESCRIBE_INSTRUCTIONS)}
-                >
-                  Reset to default
-                </button>
-                <button type="button" className="prv-thread-btn" onClick={() => setPrompt(null)}>
-                  Cancel
-                </button>
-              </div>
+          </div>
+        ) : description ? (
+          // Clicks only open a diagram; links and text selection work as before.
+          <div
+            className="overview-body"
+            onClick={(e) => {
+              const figure = (e.target as HTMLElement).closest(".mermaid-diagram");
+              if (figure) setZoomed(figure.innerHTML);
+            }}
+          >
+            <Markdown source={description.markdown} mermaid />
+          </div>
+        ) : (
+          !running && (
+            <div className="chat-empty overview-empty">
+              No description yet. Write one with Edit, draft one with Generate, or have an agent
+              pipe one into <code>prv describe</code>.
             </div>
-          ) : draft !== null ? (
-            <div className="batch-form overview-form">
-              <textarea
-                className="chat-input overview-input"
-                aria-label="Description (Markdown)"
-                rows={12}
-                placeholder="## Aim&#10;&#10;## What changes&#10;&#10;## Behavior&#10;&#10;## Review guide"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-              />
-              {saveError && <span className="batch-summary-error">⚠ {saveError}</span>}
-              <div className="prv-thread-confirm-actions">
-                <button
-                  type="button"
-                  className="chat-send"
-                  disabled={saving || draft.trim() === ""}
-                  onClick={save}
-                >
-                  {saving ? "Saving…" : "Save"}
-                </button>
-                <button type="button" className="prv-thread-btn" onClick={() => setDraft(null)}>
-                  Cancel
-                </button>
-              </div>
-            </div>
-          ) : description ? (
-            <div className="overview-body">
-              <Markdown source={description.markdown} mermaid />
-            </div>
-          ) : (
-            !running && (
-              <div className="batch-empty">
-                No description yet. An agent writes one with <code>prv describe</code> (markdown on
-                stdin, saved to <code>.prv/description.md</code>). Press Edit to write one yourself,
-                or Generate to have the selected agent draft one from the current diff.
-              </div>
-            )
-          )}
-        </>
-      )}
-    </section>
+          )
+        )}
+      </div>
+
+      {zoomed !== null && <DiagramZoom svg={zoomed} onClose={() => setZoomed(null)} />}
+    </div>
+  );
+}
+
+/**
+ * A diagram shown full size over the page. `svg` is markup the Overview body
+ * already holds, sanitized by mermaid.ts when it was rendered. Escape, the
+ * close button or a click on the backdrop closes it.
+ */
+function DiagramZoom({ svg, onClose }: { svg: string; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [onClose]);
+
+  // Portalled to <body>: inside the sticky side pane it would share the
+  // pane's stacking context and sit under the diff cards.
+  return createPortal(
+    <div className="diagram-zoom-backdrop" onClick={onClose}>
+      <div
+        className="diagram-zoom"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Diagram"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          ref={closeRef}
+          type="button"
+          className="prv-thread-close diagram-zoom-close"
+          aria-label="Close diagram"
+          onClick={onClose}
+        >
+          ×
+        </button>
+        {/* Already-sanitized SVG from the rendered description (see above). */}
+        <div className="diagram-zoom-body" dangerouslySetInnerHTML={{ __html: svg }} />
+      </div>
+    </div>,
+    document.body,
   );
 }

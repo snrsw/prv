@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 type IconProps = { size?: number };
 
 export function ChevronDown({ size = 12 }: IconProps = {}) {
@@ -40,5 +42,50 @@ export function GearIcon({ size = 14 }: IconProps = {}) {
       <circle cx="8" cy="8" r="5" />
       <path d="M8 1.25V3m0 10v1.75M1.25 8H3m10 0h1.75M3.23 3.23l1.24 1.24m6.06 6.06 1.24 1.24M3.23 12.77l1.24-1.24m6.06-6.06 1.24-1.24" />
     </svg>
+  );
+}
+
+/** Stroke icons for the topbar, drawn on the same 16px grid as GearIcon. */
+function StrokeIcon({ size = 14, children }: IconProps & { children: ReactNode }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function RefreshIcon(props: IconProps = {}) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71" />
+      <path d="M12.25 1.75v2.75H9.5" />
+    </StrokeIcon>
+  );
+}
+
+export function SparkleIcon(props: IconProps = {}) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M7 1.75 8.3 5.2l3.45 1.3L8.3 7.8 7 11.25 5.7 7.8 2.25 6.5 5.7 5.2Z" />
+      <path d="M12.25 10.5v3.5M10.5 12.25h3.5" />
+    </StrokeIcon>
+  );
+}
+
+export function ChatIcon(props: IconProps = {}) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="M2.75 3.25h10.5v7.5H7.5l-3 2.5v-2.5H2.75Z" />
+    </StrokeIcon>
   );
 }

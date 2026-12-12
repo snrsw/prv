@@ -1,6 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import type { Comment } from "../shared/comments";
-import { documentOrder, nextCommentTarget } from "./commentNav";
+import { documentOrder, findingPositions, nextCommentTarget } from "./commentNav";
+
+describe("findingPositions", () => {
+  test("numbers each id from 1 with the total", () => {
+    const pos = findingPositions(["a", "b", "c"]);
+    expect(pos.get("a")).toEqual({ n: 1, total: 3 });
+    expect(pos.get("c")).toEqual({ n: 3, total: 3 });
+    expect(pos.get("z")).toBeUndefined();
+  });
+});
 
 describe("nextCommentTarget", () => {
   const ordered = ["a", "b", "c"];

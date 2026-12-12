@@ -1,5 +1,23 @@
 # Update Log
 
+## 2026-12-12
+
+- **Update**: [Change description](/concepts/change-description.md) — the one-line Overview card above the diff is gone; the side-pane icon and `o` open the Overview tab.
+- **Update**: [Review findings](/notation/review-findings.md) — Agent review is a flat bar, not a card: severity counts as dots, `Reviewing {done}/{total}`, one line per lens only while a run is in flight, and `Clear {n}`.
+
+- **Update**: [Review findings](/notation/review-findings.md) — each open finding's thread shows `↑ {n}/{total} ↓`, so stepping continues after the Agent review card has scrolled away.
+
+- **Update**: [Review findings](/notation/review-findings.md) — a lens row shows activity only while it runs; narration is cut to one sentence without code blocks, so the final report's findings JSON no longer fills the card.
+
+- **Update**: [Change description](/concepts/change-description.md) — a side-pane toggle icon at the topbar's right end (a panel with an in/out arrow) opens or closes the pane on the last-used tab.
+
+- **Update**: [Change description](/concepts/change-description.md) — the description moved from a card above the diff to the side pane's Overview tab, next to Chat. A one-line Overview card stays above the diff; a description opens the tab on page load until you hide it; a diagram opens full size on click. Updated [Diff chat](/concepts/diff-chat.md), [Keyboard shortcuts](/notation/keyboard-shortcuts.md) (`o`) and [Agent activity](/notation/agent-activity.md).
+
+- **Update**: Topbar regrouped: the stats sit beside the base/compare pickers, Refresh is an icon button (↻), **Review** is now **Agent review**, and **Finish review** is the one primary button, green with a pending-count pill. Updated [Agent review](/concepts/agent-review.md), [Finish review](/concepts/finish-review.md), [Change description](/concepts/change-description.md) and [Comment states](/notation/comment-states.md).
+- **Update**: [Review findings](/notation/review-findings.md) adds the grey `stopped` lens phase: pressing Stop is a cancel, not an error.
+- **Update**: [Comment thread](/concepts/comment-thread.md) defines an empty draft: it is not counted as open, has no Resolve button, and is discarded without an Undo toast.
+- **Update**: [Diff chat](/concepts/diff-chat.md) — an empty chat offers starter questions that fill the input.
+
 ## 2026-10-18
 
 - **Update**: [Change description](/concepts/change-description.md) — Generate's default prompt and the `prv describe` templates aim at the reviewer: Aim, What changes, Behavior (before/after), Review guide, with mermaid diagrams used actively (change map, sequence, data flow, dependencies).

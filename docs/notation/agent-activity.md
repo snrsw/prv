@@ -4,7 +4,7 @@ title: Agent activity
 description: Tool glyphs, status text, the Overview age, the agent-settings summary, and the tab title.
 resource: https://github.com/snrsw/prv/blob/main/src/ui/useDiffChat.ts
 tags: [ui, chat, agent]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-18T00:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T14:30:00Z }
 ---
 
 # Tool glyphs
@@ -38,7 +38,7 @@ prv shows agent status as text, not as coloured dots.
 
 # Overview pane
 
-While Generate runs, the [Overview](/concepts/change-description.md) header shows `generating…`. Otherwise it shows the description's age:
+While Generate runs, the [Overview](/concepts/change-description.md) tab shows `generating…`. Otherwise they show the description's age:
 
 | Text                  | Age            |
 | --------------------- | -------------- |

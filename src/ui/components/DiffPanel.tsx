@@ -90,7 +90,7 @@ function PathParts({ path }: { path: string }) {
 }
 
 // Must match var(--fs-code-lh) in styles.css.
-const FILE_LINE_HEIGHT = 20;
+const FILE_LINE_HEIGHT = 18;
 
 /**
  * Memoized: a large diff mounts one card per file, and an App re-render (a
@@ -211,6 +211,7 @@ export const DiffPanel = memo(function DiffPanel({
     const root = ref.current;
     if (!root || view !== "diff" || file.binary) return;
     injectExpanders(root, gaps, shown.hunks.length, outputFormat, onExpand);
+    if (outputFormat === "split") mirrorSplitHunkHeaders(root);
   }, [renderTick, gaps, shown.hunks.length, outputFormat, view, file.binary, onExpand]);
 
   // Keyboard range (#56): Shift+↑/↓ from a focused gutter cell. Mirrored in
@@ -953,6 +954,23 @@ function injectExpanders(
     });
     if (trailing) tbody.appendChild(trailingExpandRow(trailing, hunkCount, split, onExpand));
   }
+}
+
+/**
+ * diff2html writes the `@@ … @@` text only into the left split column and
+ * leaves the right one a blank strip. Copy each header across so both columns
+ * say which hunk they show. Idempotent: a filled cell is left alone.
+ */
+function mirrorSplitHunkHeaders(root: HTMLElement): void {
+  const [left, right] = Array.from(
+    root.querySelectorAll<HTMLElement>(".d2h-file-side-diff tbody"),
+  ).map((tb) => tb.querySelectorAll<HTMLElement>("td.d2h-info:not(.d2h-code-side-linenumber)"));
+  if (!left || !right) return;
+  right.forEach((cell, i) => {
+    const text = left[i]?.textContent?.trim();
+    const line = cell.querySelector<HTMLElement>(".d2h-code-side-line") ?? cell;
+    if (text && !line.textContent?.trim()) line.textContent = text;
+  });
 }
 
 /** Insert a full-width thread row directly under the matching unified row. */

@@ -12,32 +12,32 @@
  */
 :root {
   --canvas-default: #ffffff;
-  --canvas-subtle: #f6f8fa;
-  --canvas-inset: #f6f8fa;
+  --canvas-subtle: #fafbfc;
+  --canvas-inset: #fafbfc;
   /* One step past hover: the selected tree row, and keyboard focus on it. */
-  --canvas-emphasis: #eaeef2;
-  --border-default: #d1d9e0;
-  --border-muted: #d8dee4;
-  --fg-default: #1f2328;
-  --fg-muted: #59636e;
-  --fg-subtle: #6e7781;
+  --canvas-emphasis: #f0f3f6;
+  --border-default: #e3e8ed;
+  --border-muted: #ebeef2;
+  --fg-default: #3a4048;
+  --fg-muted: #6a737d;
+  --fg-subtle: #868e96;
   /* Text on a solid emphasis fill (primary button, critical badge). */
   --fg-on-emphasis: #ffffff;
   --icon-directory: #54aeff;
   --accent-fg: #0969da;
   --accent-emphasis: #0969da;
-  --accent-subtle: #ddf4ff;
+  --accent-subtle: #eef7ff;
   --accent-ring: rgba(9, 105, 218, 0.15);
   --success-fg: #1a7f37;
   --success-emphasis: #1f883d;
-  --success-subtle: #dafbe1;
+  --success-subtle: #ebfaee;
   --danger-fg: #d1242f;
   --danger-emphasis: #cf222e;
-  --danger-subtle: #ffebe9;
+  --danger-subtle: #fff4f3;
   --attention-fg: #9a6700;
   --attention-emphasis: #bf8700;
-  --attention-subtle: #fff8c5;
-  --diffstat-empty: #d1d9e0;
+  --attention-subtle: #fffae0;
+  --diffstat-empty: #e3e8ed;
   --button-primary-border: rgba(31, 35, 40, 0.15);
   /* Shadows stay near-black; dark mode raises the alpha so they still read
      against a dark canvas. */
@@ -47,21 +47,21 @@
   /* Dims the page behind a modal (the shortcut help). */
   --overlay-backdrop: rgba(31, 35, 40, 0.4);
 
-  --add-line-bg: #dafbe1;
-  --del-line-bg: #ffebe9;
-  --gutter-add-bg: #aceebb;
-  --gutter-del-bg: #ffaba8;
+  --add-line-bg: #effbf2;
+  --del-line-bg: #fff4f3;
+  --gutter-add-bg: #d4f4dc;
+  --gutter-del-bg: #ffd6d4;
   /* Yellow, not the hunk-header blue: a replaced line and "hidden lines
      here" must not share a colour across the Diff and File views. */
-  --gutter-mod-bg: #fae17d;
-  --gutter-hunk-bg: #b6e3ff;
+  --gutter-mod-bg: #fcefb8;
+  --gutter-hunk-bg: #dff1ff;
 
   /* Type scale */
-  --fs-ui: 14px;
-  --fs-ui-sm: 12px;
-  --fs-code: 12px;
-  --fs-code-lh: 20px;
-  --fs-path: 14px;
+  --fs-ui: 13px;
+  --fs-ui-sm: 11px;
+  --fs-code: 11px;
+  --fs-code-lh: 18px;
+  --fs-path: 13px;
   --ff-sans:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji";
@@ -77,7 +77,7 @@
   --topbar-h: 56px;
   --subtoolbar-h: 48px;
   --sidebar-w: 296px;
-  --card-radius: 8px;
+  --card-radius: 12px;
 
   font-family: var(--ff-sans);
   font-size: var(--fs-ui);
@@ -157,7 +157,7 @@ button:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--accent-emphasis);
   outline-offset: 1px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 /* ---- Layout ---- */
@@ -192,7 +192,7 @@ input:focus-visible {
 .sidebar-toggle {
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 6px;
   cursor: pointer;
   color: var(--fg-muted);
@@ -211,7 +211,7 @@ input:focus-visible {
   height: 28px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: var(--fg-muted);
   font-weight: 600;
@@ -226,14 +226,14 @@ input:focus-visible {
 
 .brand {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 13px;
   color: var(--fg-default);
   flex-shrink: 0;
 }
 
 .mode-chip {
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 10px;
   color: var(--fg-muted);
   background: var(--canvas-subtle);
   border: 1px solid var(--border-muted);
@@ -249,7 +249,7 @@ input:focus-visible {
   display: inline-flex;
   background: var(--canvas-subtle);
   border: 1px solid var(--border-muted);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 2px;
   gap: 2px;
 }
@@ -257,8 +257,8 @@ input:focus-visible {
   background: transparent;
   border: 0;
   padding: 5px 12px;
-  border-radius: 4px;
-  font-size: 13px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--fg-muted);
   cursor: pointer;
@@ -293,7 +293,7 @@ input:focus-visible {
   min-width: 0;
   background: var(--canvas-subtle);
   border: 1px solid var(--border-muted);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 7px 12px;
   font: inherit;
   color: var(--fg-default);
@@ -312,13 +312,13 @@ input:focus-visible {
 .mode-picker-label {
   color: var(--fg-muted);
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 .mode-picker-value {
   font-family: var(--ff-mono);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--fg-default);
   max-width: 16ch;
   overflow: hidden;
@@ -327,14 +327,14 @@ input:focus-visible {
 }
 .mode-picker-sep {
   color: var(--fg-muted);
-  font-size: 16px;
+  font-size: 14px;
 }
 .mode-picker-swap {
   background: transparent;
   border: 0;
   padding: 0 4px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 6px;
   line-height: 1;
 }
 .mode-picker-swap:hover {
@@ -350,7 +350,7 @@ input:focus-visible {
   width: 280px;
   background: var(--canvas-default);
   border: 1px solid var(--border-default);
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
@@ -361,7 +361,7 @@ input:focus-visible {
   border-bottom: 1px solid var(--border-muted);
   padding: 8px 10px;
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   background: var(--canvas-default);
   color: var(--fg-default);
   outline: none;
@@ -387,9 +387,9 @@ input:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--fg-default);
 }
 .mode-picker-item.is-active {
@@ -418,7 +418,7 @@ input:focus-visible {
   font-family: var(--ff-mono);
   background: var(--canvas-subtle);
   padding: 1px 4px;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 .mode-picker-item-check {
   color: var(--accent-fg);
@@ -432,7 +432,7 @@ input:focus-visible {
   padding: 12px;
   text-align: center;
   color: var(--fg-muted);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .mode-picker-popover-path {
@@ -445,7 +445,7 @@ input:focus-visible {
   gap: 8px;
   background: var(--canvas-subtle);
   border: 1px solid var(--border-muted);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 8px 10px;
   color: var(--fg-muted);
   transition:
@@ -462,7 +462,7 @@ input:focus-visible {
   background: transparent;
   font: inherit;
   font-family: var(--ff-mono);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--fg-default);
   min-width: 0;
 }
@@ -485,10 +485,10 @@ input:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   font-family: var(--ff-mono);
-  font-size: 12px;
+  font-size: 11px;
   color: var(--fg-default);
 }
 .mode-picker-path-item.is-active {
@@ -510,7 +510,7 @@ input:focus-visible {
   gap: 4px;
   margin-top: 8px;
   padding: 0 2px;
-  font-size: 11px;
+  font-size: 10px;
   color: var(--fg-subtle);
 }
 .mode-picker-path-hint kbd {
@@ -519,7 +519,7 @@ input:focus-visible {
   padding: 1px 5px;
   border: 1px solid var(--border-muted);
   border-bottom-width: 2px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--canvas-subtle);
   color: var(--fg-muted);
 }
@@ -528,31 +528,31 @@ input:focus-visible {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--fg-muted);
   flex-shrink: 0;
 }
 
 .meta-item {
-  font-size: 13px;
+  font-size: 12px;
 }
 .meta-item.adds {
   color: var(--success-fg);
   font-weight: 600;
   font-family: var(--ff-mono);
-  font-size: 12px;
+  font-size: 11px;
   background: var(--success-subtle);
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .meta-item.dels {
   color: var(--danger-fg);
   font-weight: 600;
   font-family: var(--ff-mono);
-  font-size: 12px;
+  font-size: 11px;
   background: var(--danger-subtle);
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 /* Review progress (#55): "3/8 viewed", "2 open". Small so the bar stays as wide as before. */
 .meta-item.meta-progress {
@@ -561,13 +561,108 @@ input:focus-visible {
   white-space: nowrap;
 }
 
-.refresh-btn {
+/* The comparison's numbers, beside the base/compare pickers. */
+.topbar-stats {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding-left: var(--sp-3);
+  border-left: 1px solid var(--border-muted);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+/* Separates the topbar's action groups. */
+.topbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-muted);
+}
+/* A square, label-less topbar button (Refresh); its name is in aria-label. */
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.icon-btn:hover:not(:disabled) {
+  background: var(--canvas-subtle);
+  border-color: var(--border-muted);
+  color: var(--fg-default);
+}
+.icon-btn:disabled {
+  cursor: default;
+}
+.icon-btn.is-spinning svg {
+  animation: prv-spin 0.9s linear infinite;
+}
+@keyframes prv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn.is-spinning svg {
+    animation: none;
+  }
+}
+/* Finish review: the topbar's one primary action. It is neutral until there
+   is something to send, then filled green with the count in a pill. */
+.topbar-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: var(--canvas-default);
   border: 1px solid var(--border-default);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 5px 12px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-default);
+}
+.topbar-primary:disabled {
+  color: var(--fg-subtle);
+  background: var(--canvas-subtle);
+  cursor: default;
+}
+.topbar-primary.has-pending,
+.topbar-primary.is-active {
+  background: var(--success-emphasis);
+  border-color: var(--button-primary-border);
+  color: var(--fg-on-emphasis);
+}
+.topbar-primary.has-pending:hover,
+.topbar-primary.is-active:hover {
+  filter: brightness(0.96);
+}
+.topbar-primary-count {
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: var(--fs-ui-sm);
+  line-height: 18px;
+  text-align: center;
+}
+
+.refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--canvas-default);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  padding: 5px 12px;
+  cursor: pointer;
+  font-size: 12px;
   color: var(--fg-default);
   font-weight: 500;
 }
@@ -589,11 +684,15 @@ input:focus-visible {
   width: var(--sidebar-w);
   flex: 0 0 auto;
   background: var(--canvas-default);
-  border-right: 1px solid var(--border-default);
+  /* A floating card like the side pane and the file cards, inset from the
+     topbar and window edge (the main column's padding is the gap on its right). */
+  border: 1px solid var(--border-default);
+  border-radius: var(--card-radius);
+  margin: var(--sp-4) 0 var(--sp-4) var(--sp-4);
   position: sticky;
-  top: var(--topbar-h);
+  top: calc(var(--topbar-h) + var(--sp-4));
   align-self: flex-start;
-  height: calc(100vh - var(--topbar-h));
+  height: calc(100vh - var(--topbar-h) - 2 * var(--sp-4));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -610,10 +709,10 @@ input:focus-visible {
 .sidebar-search input {
   width: 100%;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   padding: 7px 10px;
   border: 1px solid var(--border-default);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--canvas-subtle);
   color: var(--fg-default);
   outline: none;
@@ -664,7 +763,7 @@ html.prv-col-resize * {
 .sidebar-empty {
   padding: var(--sp-4);
   color: var(--fg-muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .main-col {
@@ -702,9 +801,19 @@ html.prv-col-resize * {
 }
 .sidebar.is-drawer {
   left: 0;
+  /* The drawer overlays the page edge to edge; no floating-card inset. */
+  margin: 0;
+  border-radius: 0;
+  border-width: 0 1px 0 0;
+  height: calc(100vh - var(--topbar-h));
 }
 .chat-panel.is-drawer {
   right: 0;
+  /* The drawer overlays the page edge to edge; no floating-card inset. */
+  margin: 0;
+  border-radius: 0;
+  border-width: 0 0 0 1px;
+  height: calc(100vh - var(--topbar-h));
   /* The inline `width` rules; the flex basis is for the inline panel. */
   flex-basis: auto;
 }
@@ -713,10 +822,10 @@ html.prv-col-resize * {
   .main-col {
     padding: var(--sp-2);
   }
-  .topbar-meta .meta-item.adds,
-  .topbar-meta .meta-item.dels,
-  .topbar-meta .diffstat,
-  .topbar-meta .meta-progress {
+  .topbar-stats .meta-item.adds,
+  .topbar-stats .meta-item.dels,
+  .topbar-stats .diffstat,
+  .topbar-stats .meta-progress {
     display: none;
   }
   .mode-picker-value {
@@ -782,12 +891,12 @@ html.prv-col-resize * {
   width: calc(100% - 8px);
   background: transparent;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   margin: 1px 4px;
   padding: 6px var(--sp-3) 6px var(--sp-2);
   text-align: left;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--fg-default);
   height: 30px;
 }
@@ -844,7 +953,7 @@ html.prv-col-resize * {
   border-radius: 999px;
   background: var(--accent-subtle);
   color: var(--accent-fg);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 16px;
   text-align: center;
@@ -940,7 +1049,7 @@ html.prv-col-resize * {
   padding: 10px var(--sp-3);
   background: var(--canvas-subtle);
   border-bottom: 1px solid var(--border-default);
-  font-size: 13px;
+  font-size: 12px;
   position: sticky;
   top: var(--topbar-h);
   z-index: 5;
@@ -952,7 +1061,7 @@ html.prv-col-resize * {
   background: transparent;
   border: 0;
   padding: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   color: var(--fg-subtle);
   width: 20px;
@@ -986,21 +1095,29 @@ html.prv-col-resize * {
   flex: 0 1 auto;
   white-space: nowrap;
   min-width: 0;
+  /* Never paint past its box: the copy button sits right after it. */
+  overflow: hidden;
 }
 /* A deep path gives way from its left, so the file name always shows (#62):
    the directory part overflows as RTL text (ellipsis at the start), while the
    <bdi> inside keeps the segments themselves in reading order. */
 .file-card-dir {
   color: var(--fg-muted);
-  flex: 0 1 auto;
+  /* Gives way long before the name does. */
+  flex: 0 1000 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   direction: rtl;
   text-align: left;
 }
+/* Once the directory is gone, a card too narrow for the name cuts it with an
+   ellipsis rather than running it under the copy button. */
 .file-card-name {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .copy-path-btn {
@@ -1009,7 +1126,7 @@ html.prv-col-resize * {
   justify-content: center;
   background: transparent;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 4px;
   color: var(--fg-subtle);
   cursor: pointer;
@@ -1028,7 +1145,7 @@ html.prv-col-resize * {
 }
 
 .file-card-renamed {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--fg-muted);
   font-style: italic;
   display: inline-flex;
@@ -1062,7 +1179,7 @@ html.prv-col-resize * {
   color: var(--fg-muted);
   background: var(--canvas-subtle);
   border: 1px solid var(--border-muted);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 4px 10px;
   cursor: pointer;
   user-select: none;
@@ -1088,7 +1205,7 @@ html.prv-col-resize * {
   display: inline-flex;
   background: var(--canvas-default);
   border: 1px solid var(--border-muted);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 2px;
   gap: 2px;
   flex: 0 0 auto;
@@ -1097,7 +1214,7 @@ html.prv-col-resize * {
   background: transparent;
   border: 0;
   padding: 3px 10px;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: var(--fs-ui-sm);
   font-weight: 500;
   color: var(--fg-muted);
@@ -1255,7 +1372,7 @@ html.prv-col-resize * {
 .file-change-nav-btn {
   background: var(--canvas-default);
   border: 1px solid var(--border-muted);
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 1px 6px;
   font-size: var(--fs-ui-sm);
   line-height: 18px;
@@ -1314,14 +1431,14 @@ html.prv-col-resize * {
   padding: 2px;
   background: var(--canvas-default);
   border: 1px solid var(--border-muted);
-  border-radius: 6px;
+  border-radius: 8px;
   flex: 0 0 auto;
 }
 .md-view-tab {
   background: transparent;
   border: 0;
   padding: 3px 10px;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: var(--fs-ui-sm);
   font-weight: 500;
   color: var(--fg-muted);
@@ -1382,12 +1499,12 @@ html.prv-col-resize * {
   font-size: 85%;
   background: var(--canvas-subtle);
   padding: 0.2em 0.4em;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .markdown-body pre {
   background: var(--canvas-subtle);
   padding: var(--sp-3);
-  border-radius: 6px;
+  border-radius: 8px;
   overflow-x: auto;
   /* A code line cannot wrap, so its intrinsic width would widen every ancestor —
      the chat panel, or the table cell holding a comment thread. `width: 0` keeps
@@ -1587,7 +1704,7 @@ html.prv-col-resize * {
   color: var(--accent-fg) !important;
   border-top: 1px solid var(--border-muted) !important;
   border-bottom: 1px solid var(--border-muted) !important;
-  font-size: 12px !important;
+  font-size: 11px !important;
   font-style: normal !important;
 }
 .d2h-code-linenumber.d2h-info,
@@ -1648,10 +1765,10 @@ html.prv-col-resize * {
   height: 18px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--accent-fg);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1;
   cursor: pointer;
 }
@@ -1730,11 +1847,16 @@ tr.prv-expand-clickable:hover .d2h-info {
      would beat the 380px basis and stretch the panel over the diff. */
   min-width: 0;
   background: var(--canvas-default);
-  border-left: 1px solid var(--border-default);
+  /* A floating card like the diff's file cards, set apart from the topbar and
+     the window edge (the main column's padding is the gap on its left). */
+  border: 1px solid var(--border-default);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  margin: var(--sp-4) var(--sp-4) var(--sp-4) 0;
   position: sticky;
-  top: var(--topbar-h);
+  top: calc(var(--topbar-h) + var(--sp-4));
   align-self: flex-start;
-  height: calc(100vh - var(--topbar-h));
+  height: calc(100vh - var(--topbar-h) - 2 * var(--sp-4));
   /* display toggled inline; flex layout when shown */
   flex-direction: column;
 }
@@ -1753,7 +1875,7 @@ tr.prv-expand-clickable:hover .d2h-info {
 .chat-reset {
   background: var(--canvas-default);
   border: 1px solid var(--border-default);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 3px 10px;
   cursor: pointer;
   font-size: var(--fs-ui-sm);
@@ -1786,7 +1908,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   word-break: break-word;
   font-size: var(--fs-ui);
   line-height: 1.5;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: var(--sp-2) var(--sp-3);
 }
 .chat-msg-user {
@@ -1915,7 +2037,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   font-size: var(--fs-ui);
   padding: 7px 10px;
   border: 1px solid var(--border-default);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--canvas-subtle);
   color: var(--fg-default);
   outline: none;
@@ -1930,18 +2052,52 @@ tr.prv-expand-clickable:hover .d2h-info {
   background: var(--success-emphasis);
   color: var(--fg-on-emphasis);
   border: 1px solid var(--button-primary-border);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 5px 16px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
 }
 .chat-send:hover:not(:disabled) {
   filter: brightness(0.96);
 }
+/* Disabled reads as neutral grey, not a washed-out green that still looks
+   like the primary action. The split send's caret stays usable but takes
+   the same neutral look while its main part is off, so the pair matches. */
+.chat-send:disabled,
+.prv-split-send-main:disabled + .prv-split-send-caret {
+  background: var(--canvas-subtle);
+  color: var(--fg-subtle);
+  border-color: var(--border-default);
+}
 .chat-send:disabled {
-  opacity: 0.5;
   cursor: default;
+}
+
+/* Empty chat: one lead line, then starter questions that fill the input. */
+.chat-empty-lead {
+  margin: 0 0 var(--sp-3);
+}
+.chat-empty-examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+.chat-example {
+  background: var(--canvas-default);
+  color: var(--fg-default);
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: var(--fs-ui-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.chat-example:hover {
+  background: var(--canvas-subtle);
+  border-color: var(--accent-fg);
 }
 
 /* ---- Inline line-comment threads ---- */
@@ -2010,8 +2166,8 @@ tr.prv-expand-clickable:hover .d2h-info {
   background: var(--accent-emphasis);
   color: var(--fg-on-emphasis);
   border: none;
-  border-radius: 4px;
-  font-size: 14px;
+  border-radius: 6px;
+  font-size: 13px;
   line-height: 1;
   cursor: pointer;
   z-index: 4;
@@ -2029,7 +2185,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   padding: var(--sp-2);
   background: var(--canvas-default);
   border: 1px solid var(--border-default);
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: var(--shadow-md);
   font-family: var(--ff-sans);
 }
@@ -2047,7 +2203,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
   color: var(--fg-muted);
   padding: 0 var(--sp-1);
@@ -2063,7 +2219,7 @@ tr.prv-expand-clickable:hover .d2h-info {
 .prv-thread-btn {
   background: var(--canvas-default);
   border: 1px solid var(--border-default);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 2px 8px;
   cursor: pointer;
   font-size: var(--fs-ui-sm);
@@ -2096,7 +2252,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   font-size: var(--fs-ui-sm);
   color: var(--attention-fg);
   background: var(--attention-subtle);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: var(--sp-1) var(--sp-2);
 }
 .prv-thread-send-row {
@@ -2136,7 +2292,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   padding: 4px;
   background: var(--canvas-default);
   border: 1px solid var(--border-default);
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: var(--shadow-lg);
 }
 .prv-split-send-item {
@@ -2146,7 +2302,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   width: 100%;
   padding: 6px 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   cursor: pointer;
   font: inherit;
@@ -2160,7 +2316,7 @@ tr.prv-expand-clickable:hover .d2h-info {
 .prv-split-send-check {
   flex: 0 0 1em;
   color: var(--accent-fg);
-  font-size: 13px;
+  font-size: 12px;
 }
 .prv-split-send-text {
   display: flex;
@@ -2168,7 +2324,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   gap: 2px;
 }
 .prv-split-send-label {
-  font-size: 13px;
+  font-size: 12px;
 }
 .prv-split-send-item.is-selected .prv-split-send-label {
   font-weight: 600;
@@ -2236,6 +2392,30 @@ tr.prv-expand-clickable:hover .d2h-info {
   right: 0;
   z-index: 3;
 }
+/* A split column cuts long lines at its edge. Fade that edge while there is
+   more to scroll to, so a clipped line reads as clipped. A scroll-driven
+   animation does it without JS: a column that doesn't overflow has an
+   inactive timeline, so the animation (and the fade) doesn't apply; scrolled
+   to the end, the fade lifts. Browsers without scroll timelines show no fade. */
+.d2h-file-side-diff {
+  animation: prv-clip-fade linear both;
+  animation-timeline: scroll(self inline);
+}
+@keyframes prv-clip-fade {
+  from,
+  98% {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  to {
+    mask-image: none;
+  }
+}
+/* flow-root stops the card's margins collapsing through the wrapper, so the
+   wrapper's offsetHeight (which sizes the spacer rows) includes them and the
+   floating card no longer covers the line below it. */
+.prv-thread-overlay > div {
+  display: flow-root;
+}
 
 /* ---- Agent review panel ---- */
 .review-card {
@@ -2258,45 +2438,144 @@ tr.prv-expand-clickable:hover .d2h-info {
   font-style: italic;
   font-size: var(--fs-ui-sm);
 }
-.review-card-count {
-  background: var(--accent-subtle);
-  color: var(--accent-fg);
-  border: 0;
-  border-radius: 999px;
-  padding: 1px 8px;
-  font-size: var(--fs-ui-sm);
-  font-family: inherit;
-  cursor: pointer;
-}
-/* Severity chips reuse the thread badge look; as buttons they need the reset. */
-.review-severity-chip {
-  border: 0;
-  font-family: inherit;
-  cursor: pointer;
-}
-.review-card-count:hover,
-.review-severity-chip:hover {
-  filter: brightness(0.92);
-}
-.review-card-header .file-change-nav {
-  margin-left: 0;
-}
 .review-card-spacer {
   flex: 1;
 }
-.review-run-error {
-  color: var(--danger-fg);
-  font-size: var(--fs-ui-sm);
-  padding: var(--sp-2) var(--sp-3);
+/* The Agent review bar: a flat status row above the diff, not a card. */
+.review-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--border-muted);
+  font-size: 10px;
+  color: var(--fg-muted);
 }
+/* The lens lines reuse the chat activity rows; keep them at the bar's size. */
+.review-bar .chat-progress,
+.review-bar .chat-activity {
+  font-size: inherit;
+}
+.review-bar-title svg {
+  width: 12px;
+  height: 12px;
+}
+.review-bar-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  min-height: 24px;
+}
+.review-bar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--fg-default);
+}
+.review-bar-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-subtle);
+}
+.review-bar-status.is-running {
+  color: var(--accent-fg);
+}
+.review-bar-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: review-bar-pulse 1.2s ease-in-out infinite;
+}
+@keyframes review-bar-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-bar-pulse {
+    animation: none;
+  }
+}
+/* A severity count: a coloured dot and plain text, a link to its first finding. */
+.review-bar-severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  margin: 0 -6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.review-bar-severity:hover {
+  background: var(--canvas-subtle);
+  color: var(--fg-default);
+}
+.review-bar-severity-n {
+  font-weight: 600;
+  color: var(--fg-default);
+  font-variant-numeric: tabular-nums;
+}
+.review-bar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.review-bar-dot-critical {
+  background: var(--danger-emphasis);
+}
+.review-bar-dot-major {
+  background: var(--danger-fg);
+}
+.review-bar-dot-minor {
+  background: var(--attention-fg);
+}
+.review-bar-dot-info {
+  background: var(--accent-fg);
+}
+.review-bar-nav {
+  display: inline-flex;
+  gap: 2px;
+}
+.review-bar-btn {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  padding: 1px 7px;
+  font: inherit;
+  line-height: 20px;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.review-bar-btn:hover {
+  border-color: var(--border-muted);
+  background: var(--canvas-default);
+  color: var(--fg-default);
+}
+.review-bar-clear:hover {
+  color: var(--danger-fg);
+}
+.review-bar-spacer {
+  flex: 1;
+}
+.review-bar-error {
+  color: var(--danger-fg);
+  padding-left: 22px;
+}
+/* One quiet line per lens while a run is in flight, indented under the title. */
 .review-lens {
   display: flex;
   align-items: baseline;
   gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-}
-.review-lens + .review-lens {
-  border-top: 1px solid var(--border-muted);
+  padding-left: 22px;
+  min-height: 22px;
 }
 .review-lens-name {
   flex: none;
@@ -2307,36 +2586,23 @@ tr.prv-expand-clickable:hover .d2h-info {
 }
 .review-lens-state {
   flex: none;
-  border-radius: 999px;
-  padding: 1px 8px;
-  font-size: var(--fs-ui-sm);
+  width: 72px;
   white-space: nowrap;
-}
-.review-lens-state-queued {
-  background: var(--canvas-subtle);
   color: var(--fg-subtle);
 }
 .review-lens-state-running {
-  background: var(--accent-subtle);
   color: var(--accent-fg);
 }
 .review-lens-state-done {
-  background: var(--success-subtle);
   color: var(--success-fg);
 }
 .review-lens-state-error {
-  background: var(--danger-subtle);
   color: var(--danger-fg);
 }
 /* min-width lets .chat-activity-target's ellipsis work inside the row. */
 .review-lens-activity {
   flex: 1 1 auto;
   min-width: 0;
-}
-.review-lens-error {
-  color: var(--danger-fg);
-  font-size: var(--fs-ui-sm);
-  padding: 2px var(--sp-2);
 }
 
 /* ---- Finish review (batch) card ---- */
@@ -2426,29 +2692,89 @@ tr.prv-expand-clickable:hover .d2h-info {
   color: var(--danger-fg);
 }
 
-/* ---- Overview (change description) card ---- */
+/* ---- Side pane: Overview | Chat tabs ---- */
 
-.overview-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
+.side-tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  /* A floating segmented group, set apart from the topbar above it. */
+  align-self: flex-start;
+  margin: var(--sp-3) var(--sp-3) var(--sp-2);
+  padding: 2px;
+  background: var(--canvas-subtle);
+  border: 1px solid var(--border-muted);
+  /* Same corners as the other segmented switches (Unified/Split, Diff/File). */
+  border-radius: 8px;
+}
+/* The active tab sits on a raised segment, like the other switches. */
+.side-tab {
   background: none;
   border: 0;
-  padding: 0;
+  border-radius: 6px;
+  padding: 3px 12px;
   font: inherit;
-  color: inherit;
+  font-size: var(--fs-ui);
+  color: var(--fg-muted);
   cursor: pointer;
 }
-.overview-chevron {
-  display: inline-flex;
-  color: var(--fg-muted);
+.side-tab:hover {
+  color: var(--fg-default);
 }
+.side-tab.is-active {
+  color: var(--fg-default);
+  font-weight: 600;
+  background: var(--canvas-default);
+  box-shadow: var(--shadow-sm);
+}
+.side-tab:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 1px;
+}
+/* Each tab fills the pane below the tab bar and lays out its own column. */
+.side-panel {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+.side-panel[hidden] {
+  display: none;
+}
+.chat-pane,
+.overview-pane {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* ---- Overview (change description) ---- */
+
 .overview-updated {
   color: var(--fg-subtle);
   font-size: var(--fs-ui-sm);
+  white-space: nowrap;
+}
+.overview-pane-actions {
+  display: inline-flex;
+  gap: var(--sp-2);
+}
+.overview-pane-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 .overview-body {
   padding: var(--sp-3) var(--sp-4);
+}
+.overview-empty {
+  padding: var(--sp-3);
+}
+/* A diagram wider than the pane scrolls sideways; a click shows it full size. */
+.overview-body .mermaid-diagram {
+  overflow-x: auto;
+  cursor: zoom-in;
 }
 /* The textarea sits directly under the header; no second divider. */
 .overview-form {
@@ -2457,6 +2783,47 @@ tr.prv-expand-clickable:hover .d2h-info {
 .overview-input {
   font-family: var(--ff-mono);
   resize: vertical;
+}
+
+/* A diagram shown full size over the page. */
+.diagram-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-5);
+  background: var(--overlay-backdrop);
+}
+/* Fixed to most of the window; the diagram scales to fit it (below). */
+.diagram-zoom {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: var(--sp-5);
+  background: var(--canvas-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-lg);
+}
+.diagram-zoom-close {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+}
+.diagram-zoom-body {
+  width: 100%;
+  height: 100%;
+}
+/* Mermaid writes an inline max-width (the diagram's natural width) on the
+   svg; lift it so the viewBox scales up to fill the dialog, aspect kept. */
+.diagram-zoom-body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
 }
 
 /* ---- Review comment chips + finding body ---- */
@@ -2478,14 +2845,14 @@ tr.prv-expand-clickable:hover .d2h-info {
   color: var(--accent-fg);
   border-radius: 999px;
   padding: 1px 8px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
 }
 .prv-severity {
   border-radius: 999px;
   padding: 1px 8px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -2507,7 +2874,7 @@ tr.prv-expand-clickable:hover .d2h-info {
 }
 .prv-lens-tag {
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 10px;
   color: var(--fg-subtle);
   background: var(--canvas-subtle);
   border: 1px solid var(--border-muted);
@@ -2545,7 +2912,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   padding: var(--sp-2) var(--sp-3);
   background: var(--canvas-default);
   border: 1px solid var(--border-default);
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: var(--shadow-lg);
   color: var(--fg-default);
   font-size: var(--fs-ui);
@@ -2567,7 +2934,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   border: 0;
   padding: 0 2px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1;
   color: var(--fg-muted);
 }
@@ -2593,7 +2960,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   padding: var(--sp-4) var(--sp-5) var(--sp-5);
   background: var(--canvas-default);
   border: 1px solid var(--border-default);
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--shadow-lg);
   color: var(--fg-default);
   font-size: var(--fs-ui);
@@ -2606,12 +2973,12 @@ tr.prv-expand-clickable:hover .d2h-info {
 }
 .shortcut-help h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
 }
 .shortcut-help h3 {
   margin: var(--sp-4) 0 var(--sp-1);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--fg-muted);
   text-transform: uppercase;
@@ -2622,7 +2989,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   border: 0;
   padding: 0 4px;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
   color: var(--fg-muted);
 }
@@ -2653,11 +3020,11 @@ tr.prv-expand-clickable:hover .d2h-info {
   padding: 3px 6px;
   border: 1px solid var(--border-default);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--canvas-subtle);
   color: var(--fg-default);
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1;
   text-align: center;
 }
@@ -2689,7 +3056,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   min-width: 0;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 4px 8px;
   cursor: pointer;
   font: inherit;
@@ -2754,7 +3121,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   min-width: 0;
   margin: 0;
   color: var(--fg-muted);
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.4;
   overflow: hidden;
   display: -webkit-box;
@@ -2765,7 +3132,7 @@ tr.prv-expand-clickable:hover .d2h-info {
 .chat-setting-label {
   color: var(--fg-muted);
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -2776,7 +3143,7 @@ tr.prv-expand-clickable:hover .d2h-info {
   color: var(--fg-default);
   background: var(--canvas-default);
   border: 1px solid var(--border-default);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 3px 6px;
   outline: none;
 }
