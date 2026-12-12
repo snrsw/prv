@@ -985,6 +985,19 @@ html.prv-col-resize * {
   stroke: var(--accent-fg);
   stroke-width: 2;
 }
+/* Direct imports and importers of the hovered or selected node; the rest fade. */
+.dep-node.linked rect {
+  fill: var(--accent-subtle);
+  stroke: var(--accent-fg);
+}
+.dep-node.dimmed,
+.dep-edge.dimmed {
+  opacity: 0.35;
+}
+.dep-node,
+.dep-edge {
+  transition: opacity 120ms ease;
+}
 .dep-node text {
   font-size: 12px;
   fill: var(--fg-default);

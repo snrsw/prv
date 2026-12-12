@@ -4,7 +4,7 @@ title: File list views
 description: The sidebar's Tree, Deps, and Graph views, and the markers on Deps rows and Graph nodes.
 resource: https://github.com/snrsw/prv/blob/main/src/ui/components/FileTree.tsx
 tags: [ui, file-list]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T13:00:00Z }
 ---
 
 # Views
@@ -23,14 +23,16 @@ The filter applies to all three. In Deps and Graph, a filtered-out file breaks t
 
 A file's row is the longest chain of imports above it, so every arrow points down. Within a row, files follow the order of the files above them, and tests come last. A row wider than the sidebar wraps onto a second line.
 
-| Notation                  | Meaning                                                   |
-| ------------------------- | --------------------------------------------------------- |
-| arrow `A → B`             | `A` imports `B`                                           |
-| dashed arrow, pointing up | The import closes a cycle                                 |
-| blue outline, filled      | The active file                                           |
-| blue arrows               | Imports to and from the hovered (or else the active) file |
-| grey name                 | The file is marked Viewed                                 |
-| blue dot `{n}`            | Open comment threads in the file; `9+` above nine         |
+| Notation                  | Meaning                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| arrow `A → B`             | `A` imports `B`                                                               |
+| dashed arrow, pointing up | The import closes a cycle                                                     |
+| blue outline, filled      | The active file                                                               |
+| blue arrows               | Imports to and from the focused file: the hovered one, or else the active one |
+| light-blue node           | Directly imports, or is imported by, the focused file                         |
+| faded node or arrow       | Not connected to the focused file                                             |
+| grey name                 | The file is marked Viewed                                                     |
+| blue dot `{n}`            | Open comment threads in the file; `9+` above nine                             |
 
 Hover a node for its full path; click it (or press Enter) to open the file. Files without links are listed under **Unlinked** below the graph.
 

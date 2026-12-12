@@ -61,7 +61,18 @@ export function DepGraph({
     activeRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [activePath]);
 
-  const focus = hover ?? activePath;
+  // The hovered node, or else the selected one, lights its direct imports and
+  // importers and fades the rest. A selected file outside the graph fades nothing.
+  const focus = [hover, activePath].find((p) => p !== null && byPath.has(p)) ?? null;
+  const neighbours = useMemo(() => {
+    const set = new Set<string>();
+    if (focus === null) return set;
+    for (const e of layout.edges) {
+      if (e.from === focus) set.add(e.to);
+      if (e.to === focus) set.add(e.from);
+    }
+    return set;
+  }, [focus, layout]);
   return (
     <div className="dep-graph" ref={rootRef}>
       {layout.nodes.length > 0 ? (
@@ -96,7 +107,7 @@ export function DepGraph({
               return (
                 <path
                   key={`${e.from}\0${e.to}`}
-                  className={`dep-edge${lit ? " lit" : ""}${e.back ? " back" : ""}`}
+                  className={`dep-edge${lit ? " lit" : focus !== null ? " dimmed" : ""}${e.back ? " back" : ""}`}
                   d={edgePath(a, b, e.back)}
                   markerEnd={lit ? "url(#dep-arrow-lit)" : "url(#dep-arrow)"}
                 />
@@ -113,7 +124,9 @@ export function DepGraph({
                     "dep-node" +
                     (active ? " active" : "") +
                     (ui[n.path]?.viewed ? " viewed" : "") +
-                    (hover === n.path ? " hover" : "")
+                    (hover === n.path ? " hover" : "") +
+                    (neighbours.has(n.path) ? " linked" : "") +
+                    (focus !== null && n.path !== focus && !neighbours.has(n.path) ? " dimmed" : "")
                   }
                   transform={`translate(${n.x},${n.y})`}
                   role="button"

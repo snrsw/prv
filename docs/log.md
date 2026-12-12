@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- **Update**: [File list views](/notation/file-list-views.md) — selecting or hovering a Graph node highlights the files it imports and those importing it, and fades the rest.
+
 - **Update**: [File list views](/notation/file-list-views.md) adds the Graph view: changed files as boxes, importers above what they import (#104).
 
 - **Creation**: Added [File list views](/notation/file-list-views.md) — the sidebar's Deps view lists changed files by import instead of by directory (#104).
