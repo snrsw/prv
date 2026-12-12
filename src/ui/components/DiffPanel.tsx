@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { html as diff2html } from "diff2html";
 import { Diff2HtmlUI } from "diff2html/lib/ui/js/diff2html-ui-base";
@@ -92,7 +92,12 @@ function PathParts({ path }: { path: string }) {
 // Must match var(--fs-code-lh) in styles.css.
 const FILE_LINE_HEIGHT = 20;
 
-export function DiffPanel({
+/**
+ * Memoized: a large diff mounts one card per file, and an App re-render (a
+ * tree click, the scroll-spy) must not re-run every card's DOM work. Keep
+ * every prop referentially stable while its value is unchanged.
+ */
+export const DiffPanel = memo(function DiffPanel({
   file,
   mode,
   anchorId,
@@ -103,7 +108,7 @@ export function DiffPanel({
   removeComment,
   onApplied,
   ui,
-  setUi,
+  setUi: setFileUi,
   focusedCommentId,
   batchRunning = false,
 }: {
@@ -118,12 +123,13 @@ export function DiffPanel({
   onApplied: () => void;
   /** Viewed / collapsed / tab state, owned by App so it outlives a Refresh. */
   ui: FileUi;
-  setUi: (patch: FileUi) => void;
+  setUi: (path: string, patch: FileUi) => void;
   /** The finding a jump just landed on (App flashes it), if it is in this file. */
   focusedCommentId: string | null;
   /** A "Finish review" batch is in flight; threads disable their agent buttons. */
   batchRunning?: boolean;
 }) {
+  const setUi = (patch: FileUi) => setFileUi(file.path, patch);
   const ref = useRef<HTMLDivElement>(null);
   const expanded = !ui.collapsed;
   const viewed = ui.viewed ?? false;
@@ -778,7 +784,7 @@ export function DiffPanel({
       )}
     </section>
   );
-}
+});
 
 /** Map a clicked line-number cell to its (side, line), or null if it has none. */
 function resolveLineFromCell(
