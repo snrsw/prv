@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.0.7](https://github.com/snrsw/prv/compare/v0.0.6...v0.0.7) - 2026-12-12
+
+### Other Changes
+- 📝(docs): simplify README and lead with a screenshot by @snrsw in https://github.com/snrsw/prv/pull/106
+- ✨(ui): code navigation, a Calls view, and Graph / Tree switches in the sidebar by @snrsw in https://github.com/snrsw/prv/pull/109
+
 ## [v0.0.6](https://github.com/snrsw/prv/compare/v0.0.5...v0.0.6) - 2026-12-12
 
 ### Other Changes
