@@ -908,6 +908,24 @@ html.prv-col-resize * {
   outline-offset: -2px;
 }
 
+/* Deps and Calls views: the Graph | Tree switch; the Calls tree's function rows. */
+.link-mode-toggle {
+  display: flex;
+  width: max-content;
+  margin: 8px 12px 4px;
+}
+.link-mode-toggle button {
+  height: 22px;
+}
+.call-row-name {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-ui-sm);
+}
+/* The functions of the file in view: a bar at the left, lighter than the active row's fill. */
+.tree-row.call-row.active-file {
+  box-shadow: inset 2px 0 0 var(--accent-fg);
+}
+
 /* Deps view: the directory after the file name, and echo rows for files listed above. */
 .tree-dir {
   margin-left: 6px;
@@ -960,12 +978,22 @@ html.prv-col-resize * {
 .dep-arrow.lit path {
   fill: var(--accent-fg);
 }
+.dep-arrow.far path {
+  fill: var(--accent-fg);
+  opacity: 0.75;
+}
 .dep-edge.back {
   stroke-dasharray: 4 3;
 }
+/* On the focused node's chain: a direct link is thick and solid, an indirect one thin and dashed. */
 .dep-edge.lit {
   stroke: var(--accent-fg);
-  stroke-width: 1.75;
+  stroke-width: 2.25;
+}
+.dep-edge.lit.far {
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+  opacity: 0.75;
 }
 .dep-node {
   cursor: pointer;
@@ -986,9 +1014,17 @@ html.prv-col-resize * {
   stroke-width: 2;
 }
 /* Direct imports and importers of the hovered or selected node; the rest fade. */
+.dep-node.hover rect {
+  stroke-width: 2;
+}
 .dep-node.linked rect {
   fill: var(--accent-subtle);
   stroke: var(--accent-fg);
+  stroke-width: 1.5;
+}
+.dep-node.linked-far rect {
+  stroke: var(--accent-fg);
+  stroke-dasharray: 3 2;
 }
 .dep-node.dimmed,
 .dep-edge.dimmed {
@@ -3317,4 +3353,302 @@ tr.prv-expand-clickable:hover .d2h-info {
 }
 .chat-setting-input[aria-invalid="true"] {
   border-color: var(--danger-fg);
+}
+
+/* ---- Code navigation (#108): the Symbol tab, and clickable names in code ---- */
+
+/* Names highlight.js marks as declared or called hint that they can be clicked. */
+.d2h-code-line-ctn .hljs-title,
+.file-line-code .hljs-title {
+  cursor: pointer;
+}
+.d2h-code-line-ctn .hljs-title:hover,
+.file-line-code .hljs-title:hover {
+  text-decoration: underline;
+}
+/* The line a jump landed on. */
+.prv-symbol-flash,
+.prv-symbol-flash td {
+  animation: prv-symbol-flash 1.6s ease-out;
+}
+@keyframes prv-symbol-flash {
+  0%,
+  40% {
+    background-color: var(--attention-subtle);
+    box-shadow: inset 3px 0 0 var(--attention-emphasis);
+  }
+}
+.symbol-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--sp-3) var(--sp-4);
+}
+.symbol-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+}
+.symbol-name {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-path);
+  font-weight: 600;
+  color: var(--fg-default);
+  overflow-wrap: anywhere;
+}
+.symbol-side {
+  font-size: var(--fs-ui-sm);
+  color: var(--fg-muted);
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.symbol-section h3 {
+  display: flex;
+  gap: var(--sp-1);
+  align-items: baseline;
+  margin: var(--sp-3) 0 var(--sp-1);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
+.symbol-section h3 span {
+  font-weight: 400;
+}
+.symbol-note {
+  color: var(--fg-muted);
+  font-size: var(--fs-ui-sm);
+  padding: var(--sp-1) 0;
+}
+.symbol-note.is-error {
+  color: var(--danger-fg);
+}
+.symbol-file {
+  margin-top: var(--sp-2);
+}
+.symbol-file-path {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  color: var(--fg-default);
+  white-space: nowrap;
+}
+.symbol-file-dir {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  color: var(--fg-muted);
+  flex-shrink: 1;
+}
+.symbol-file-changed {
+  margin-left: auto;
+  padding-left: var(--sp-2);
+  font-family: var(--ff-sans);
+  font-weight: 400;
+  color: var(--accent-fg);
+}
+.symbol-hits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.symbol-hit {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  width: 100%;
+  min-width: 0;
+  padding: 2px var(--sp-1);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  text-align: left;
+  color: var(--fg-default);
+  cursor: pointer;
+}
+.symbol-hit:hover {
+  background: var(--canvas-emphasis);
+}
+.symbol-hit:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: -2px;
+}
+.symbol-hit.is-origin {
+  box-shadow: inset 2px 0 0 var(--accent-emphasis);
+}
+.symbol-hit-path {
+  flex-shrink: 0;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+}
+.symbol-hit-line {
+  flex-shrink: 0;
+  min-width: 3ch;
+  text-align: right;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  color: var(--fg-subtle);
+}
+.symbol-hit-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+}
+.symbol-hit-text mark {
+  background: var(--attention-subtle);
+  color: inherit;
+  font-weight: 600;
+  border-radius: 2px;
+}
+.symbol-peek {
+  margin: var(--sp-1) 0 var(--sp-2);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.symbol-peek-path {
+  padding: 2px var(--sp-2);
+  font-family: var(--ff-mono);
+  font-size: var(--fs-ui-sm);
+  color: var(--fg-muted);
+  background: var(--canvas-subtle);
+  border-bottom: 1px solid var(--border-muted);
+  overflow-wrap: anywhere;
+}
+/* Code in the Symbol tab: one row per line; a long line ends in "…" (full text on hover). */
+.symbol-code {
+  margin: 0;
+  padding: var(--sp-1) 0;
+  overflow: hidden;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  line-height: var(--fs-code-lh);
+}
+.symbol-code-line {
+  display: flex;
+  min-width: 0;
+  padding-right: var(--sp-2);
+  white-space: pre;
+}
+.symbol-code-line.is-target {
+  background: var(--attention-subtle);
+}
+.symbol-code-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A definition's body, under its row. */
+.symbol-def-code {
+  margin: 0 0 var(--sp-2) var(--sp-1);
+  border: 1px solid var(--border-muted);
+  border-radius: 6px;
+  background: var(--canvas-subtle);
+  cursor: pointer;
+}
+.symbol-def-code:hover {
+  border-color: var(--border-default);
+}
+.symbol-code-num {
+  flex-shrink: 0;
+  width: 5ch;
+  padding-right: var(--sp-2);
+  text-align: right;
+  color: var(--fg-subtle);
+  user-select: none;
+}
+
+/* ---- Calls view (#110): changed functions with no call to or from another ---- */
+.call-unlinked {
+  padding: var(--sp-2) var(--sp-2) var(--sp-3);
+}
+.call-unlinked-head {
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
+.call-unlinked ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.call-unlinked-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  width: 100%;
+  min-width: 0;
+  padding: 2px var(--sp-1);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  text-align: left;
+  color: var(--fg-default);
+  cursor: pointer;
+}
+.call-unlinked-row:hover,
+.call-unlinked-row.active {
+  background: var(--canvas-emphasis);
+}
+.call-unlinked-name {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.call-unlinked-file {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: var(--fs-ui-sm);
+  color: var(--fg-muted);
+}
+/* A file's box in the Calls view, holding its changed functions. */
+.call-cluster > rect {
+  fill: var(--canvas-subtle);
+  stroke: var(--border-muted);
+  stroke-dasharray: 3 2;
+}
+.call-cluster.active > rect {
+  fill: var(--accent-subtle);
+  stroke: var(--accent-fg);
+  stroke-dasharray: none;
+}
+.call-cluster-name {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  fill: var(--fg-muted);
+  cursor: pointer;
+  outline: none;
+}
+.call-cluster-name:hover,
+.call-cluster-name:focus-visible {
+  fill: var(--accent-fg);
+  text-decoration: underline;
+}
+.call-cluster {
+  transition: opacity 120ms ease;
+}
+.call-cluster.dimmed {
+  opacity: 0.45;
+}
+/* File arrows run under the boxes, whose fill hides any part behind one. */
+.call-file-edge {
+  stroke: var(--fg-subtle);
 }

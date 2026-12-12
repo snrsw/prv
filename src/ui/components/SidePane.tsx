@@ -3,10 +3,11 @@ import { drawerWidth } from "../layout";
 import type { SideTab } from "../sidePane";
 
 /**
- * The right-hand side pane: a tab bar (Overview | Chat) over the two tabs'
- * content. Both tabs stay mounted and the hidden one is only `display: none`,
- * so a chat or a Generate run in one is not lost by looking at the other.
- * Without an Overview (`prv <path>` on plain files) the tab bar is not shown.
+ * The right-hand side pane: a tab bar (Overview | Chat | Symbol) over the
+ * tabs' content. Every tab stays mounted and the hidden ones are only
+ * `display: none`, so a chat or a Generate run in one is not lost by looking
+ * at another. With a single tab (`prv <path>` on plain files, before any name
+ * is clicked) the tab bar is not shown.
  */
 export function SidePane({
   open,
@@ -16,6 +17,7 @@ export function SidePane({
   drawer,
   overview,
   chat,
+  symbol,
 }: {
   open: boolean;
   tab: SideTab;
@@ -26,11 +28,15 @@ export function SidePane({
   /** The Overview tab's content; null when there is no Overview. */
   overview: ReactNode | null;
   chat: ReactNode;
+  /** The Symbol tab's content; null until a name has been clicked. */
+  symbol: ReactNode | null;
 }) {
-  const tabs: { id: SideTab; label: string }[] = [
-    ...(overview !== null ? [{ id: "overview" as const, label: "Overview" }] : []),
-    { id: "chat", label: "Chat" },
+  const panels: { id: SideTab; label: string; content: ReactNode | null }[] = [
+    { id: "overview", label: "Overview", content: overview },
+    { id: "chat", label: "Chat", content: chat },
+    { id: "symbol", label: "Symbol", content: symbol },
   ];
+  const tabs = panels.filter((p) => p.content !== null);
   return (
     <aside
       className={"chat-panel" + (drawer ? " is-drawer" : "")}
@@ -58,26 +64,18 @@ export function SidePane({
           ))}
         </div>
       )}
-      {overview !== null && (
+      {tabs.map((t) => (
         <div
+          key={t.id}
           className="side-panel"
           role="tabpanel"
-          id="side-panel-overview"
-          aria-labelledby="side-tab-overview"
-          hidden={tab !== "overview"}
+          id={`side-panel-${t.id}`}
+          aria-labelledby={tabs.length > 1 ? `side-tab-${t.id}` : undefined}
+          hidden={tab !== t.id}
         >
-          {overview}
+          {t.content}
         </div>
-      )}
-      <div
-        className="side-panel"
-        role="tabpanel"
-        id="side-panel-chat"
-        aria-labelledby={tabs.length > 1 ? "side-tab-chat" : undefined}
-        hidden={tab !== "chat"}
-      >
-        {chat}
-      </div>
+      ))}
     </aside>
   );
 }
