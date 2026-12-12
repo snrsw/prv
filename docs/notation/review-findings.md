@@ -46,6 +46,10 @@ While a lens is `queued` or `running`, its row shows its last few activity lines
 
 `stopped` means you pressed Stop: it is a cancel, not a failure, so the card shows no error line. The card header reads `stopped` once for the whole run.
 
+# Stepping through findings
+
+The Agent review card's ↑/↓ jump to the previous / next open finding, across files and wrapping at the ends; `p` / `n` do the same. **Each open finding's thread also shows `↑ {n}/{total} ↓`**, its place among the open findings in reading order, so you can keep stepping from the finding you are on after the card has scrolled away.
+
 While a review runs, the topbar's **Agent review** button shows `Stop ({done}/{total})`. `Clear agent comments ({n})` removes open findings that nobody has replied to.
 
 The ID format of findings is in [Comment IDs](/notation/comment-ids.md).

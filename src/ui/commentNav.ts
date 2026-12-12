@@ -19,6 +19,14 @@ export function nextCommentTarget(
   return ordered[(idx + direction + ordered.length) % ordered.length]!;
 }
 
+/**
+ * Each id's place in `ordered` as "n of total" (1-based), for the ↑ n/total ↓
+ * control on a finding's thread. Ids not in `ordered` are absent.
+ */
+export function findingPositions(ordered: string[]): Map<string, { n: number; total: number }> {
+  return new Map(ordered.map((id, i) => [id, { n: i + 1, total: ordered.length }]));
+}
+
 /** Sort key for a comment whose thread is not on screen: its last line, file-level ones last. */
 function lineOf(c: Comment): number {
   if (isFileLevelComment(c)) return Number.POSITIVE_INFINITY;

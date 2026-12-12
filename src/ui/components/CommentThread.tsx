@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { FindingNavContext } from "../findingNav";
 import { Markdown } from "./Markdown";
 import { dropEmptyAssistants, stripEphemeral, useDiffChat } from "../useDiffChat";
 import { isSubmitKey } from "../keys";
@@ -67,6 +68,15 @@ export function CommentThread({
   const isReview = comment.source === "review";
   const pending = isPendingComment(comment);
   const draft = isDraftComment(comment);
+  const nav = useContext(FindingNavContext);
+  // Only open agent findings are in the stepping order.
+  const position = nav?.position(comment.id);
+  // A finding's thread is drawn after its card renders: tell App to re-read
+  // the on-screen order so the n/total labels match the ↑/↓ steps.
+  const refreshFindings = nav?.refresh;
+  useEffect(() => {
+    if (isReview) refreshFindings?.();
+  }, [isReview, refreshFindings]);
   // The batch is about to answer this thread; a second agent turn on it would
   // race that one and answer it twice.
   const claimedByBatch = batchRunning && pending;
@@ -175,6 +185,36 @@ export function CommentThread({
           )}
         </span>
         <span className="prv-thread-actions">
+          {/* Step on through the open findings from this one: the review
+              card's ↑/↓ scroll away after the first jump. */}
+          {position && nav && (
+            <span className="file-change-nav" aria-label="Open findings">
+              <button
+                type="button"
+                className="file-change-nav-btn"
+                title="Previous finding (p)"
+                aria-label="Previous finding"
+                onClick={() => nav.step(comment.id, -1)}
+              >
+                ↑
+              </button>
+              <span
+                className="file-change-nav-count"
+                title="This finding's place among the open ones"
+              >
+                {position.n}/{position.total}
+              </span>
+              <button
+                type="button"
+                className="file-change-nav-btn"
+                title="Next finding (n)"
+                aria-label="Next finding"
+                onClick={() => nav.step(comment.id, 1)}
+              >
+                ↓
+              </button>
+            </span>
+          )}
           {/* An empty draft has nothing to resolve; × discards it. */}
           {!draft && (
             <button
