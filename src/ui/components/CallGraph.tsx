@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CallGraph as CallGraphData, FnNode } from "../../shared/calls";
-import { CLUSTER_HEAD, layoutCallGraph, type FnBox } from "../callGraphLayout";
+import { CLUSTER_HEAD, layoutCallGraph, type ClusterBox, type FnBox } from "../callGraphLayout";
 import { basename } from "../paths";
 
 const LABEL_CHARS = 16;
@@ -47,15 +47,34 @@ export function CallGraph({
     activeRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [activePath]);
 
-  const neighbours = useMemo(() => {
+  const clusterByPath = useMemo(() => new Map(layout.clusters.map((c) => [c.path, c])), [layout]);
+  const ports = useMemo(() => edgePorts(layout.fileEdges, clusterByPath), [layout, clusterByPath]);
+  // A hovered file lights the arrows to and from it, and the files at their other end.
+  const [hoverFile, setHoverFile] = useState<string | null>(null);
+  const fileNeighbours = useMemo(() => {
     const set = new Set<string>();
-    if (hover === null) return set;
-    for (const e of layout.edges) {
-      if (e.from === hover) set.add(e.to);
-      if (e.to === hover) set.add(e.from);
+    for (const e of layout.fileEdges) {
+      if (e.from === hoverFile) set.add(e.to);
+      if (e.to === hoverFile) set.add(e.from);
     }
     return set;
-  }, [hover, layout]);
+  }, [hoverFile, layout]);
+
+  // A hovered function shows its own calls, and lights the functions at their other end.
+  const hoverEdges = useMemo(
+    () =>
+      hover === null
+        ? []
+        : layout.edges.filter(
+            (e) => (e.from === hover || e.to === hover) && boxById.has(e.from) && boxById.has(e.to),
+          ),
+    [hover, layout, boxById],
+  );
+  const neighbours = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of hoverEdges) set.add(e.from === hover ? e.to : e.from);
+    return set;
+  }, [hover, hoverEdges]);
 
   if (graph.nodes.length === 0) {
     return <div className="sidebar-empty">No changed functions.</div>;
@@ -87,12 +106,35 @@ export function CallGraph({
                 </marker>
               ))}
             </defs>
+            {/* At rest, one arrow per pair of files, under the boxes so none crosses a function. */}
+            {layout.fileEdges.map((e) => {
+              const a = clusterByPath.get(e.from)!;
+              const b = clusterByPath.get(e.to)!;
+              const lit = hoverFile !== null && (e.from === hoverFile || e.to === hoverFile);
+              const dim = hover !== null || (hoverFile !== null && !lit);
+              return (
+                <path
+                  key={`${e.from}\0${e.to}`}
+                  className={`dep-edge call-file-edge${lit ? " lit" : dim ? " dimmed" : ""}`}
+                  d={fileEdgePath(a, b, ports)}
+                  markerEnd={lit ? "url(#call-arrow-lit)" : "url(#call-arrow)"}
+                />
+              );
+            })}
             {layout.clusters.map((c) => (
               <g
                 key={c.path}
                 ref={c.path === activePath ? activeRef : undefined}
-                className={"call-cluster" + (c.path === activePath ? " active" : "")}
+                className={
+                  "call-cluster" +
+                  (c.path === activePath ? " active" : "") +
+                  (hoverFile !== null && hoverFile !== c.path && !fileNeighbours.has(c.path)
+                    ? " dimmed"
+                    : "")
+                }
                 transform={`translate(${c.x},${c.y})`}
+                onMouseEnter={() => setHoverFile(c.path)}
+                onMouseLeave={() => setHoverFile(null)}
               >
                 <title>{c.path}</title>
                 <rect width={c.w} height={c.h} rx={8} />
@@ -116,20 +158,6 @@ export function CallGraph({
                 </text>
               </g>
             ))}
-            {layout.edges.map((e) => {
-              const a = boxById.get(e.from);
-              const b = boxById.get(e.to);
-              if (!a || !b) return null;
-              const lit = hover !== null && (e.from === hover || e.to === hover);
-              return (
-                <path
-                  key={`${e.from}\0${e.to}`}
-                  className={`dep-edge${lit ? " lit" : hover !== null ? " dimmed" : ""}`}
-                  d={callEdgePath(a, b)}
-                  markerEnd={lit ? "url(#call-arrow-lit)" : "url(#call-arrow)"}
-                />
-              );
-            })}
             {layout.nodes.map((n) => {
               const fn = fnById.get(n.id)!;
               return (
@@ -165,6 +193,15 @@ export function CallGraph({
                 </g>
               );
             })}
+            {/* The hovered function's own calls, over everything; none of them at rest. */}
+            {hoverEdges.map((e) => (
+              <path
+                key={`${e.from}\0${e.to}`}
+                className="dep-edge lit call-fn-edge"
+                d={callEdgePath(boxById.get(e.from)!, boxById.get(e.to)!)}
+                markerEnd="url(#call-arrow-lit)"
+              />
+            ))}
           </svg>
         </div>
       )}
@@ -187,6 +224,70 @@ export function CallGraph({
       )}
     </div>
   );
+}
+
+type Ports = Map<string, { out: number; in: number }>;
+
+/**
+ * Where each file arrow leaves its source and meets its target: the arrows
+ * at one box edge are spread across it, in the order of the boxes at their
+ * other end, so they don't share a point and cross less.
+ */
+function edgePorts(edges: { from: string; to: string }[], boxes: Map<string, ClusterBox>): Ports {
+  const ports: Ports = new Map();
+  const spread = (
+    key: (e: { from: string; to: string }) => string,
+    other: (e: { from: string; to: string }) => string,
+    side: "out" | "in",
+  ) => {
+    const groups = new Map<string, { from: string; to: string }[]>();
+    for (const e of edges) (groups.get(key(e)) ?? groups.set(key(e), []).get(key(e))!).push(e);
+    for (const list of groups.values()) {
+      list.sort((a, b) => boxes.get(other(a))!.x - boxes.get(other(b))!.x);
+      list.forEach((e, i) => {
+        const k = `${e.from}\0${e.to}`;
+        const p = ports.get(k) ?? { out: 0.5, in: 0.5 };
+        p[side] = (i + 1) / (list.length + 1);
+        ports.set(k, p);
+      });
+    }
+  };
+  spread(
+    (e) => e.from,
+    (e) => e.to,
+    "out",
+  );
+  spread(
+    (e) => e.to,
+    (e) => e.from,
+    "in",
+  );
+  return ports;
+}
+
+/**
+ * A file-to-file arrow. Down to a lower row it runs from the bottom of the
+ * caller's box to the top of the callee's; to a box in the same row or above
+ * (a cycle) it runs between their headers, from the side facing the target.
+ */
+function fileEdgePath(a: ClusterBox, b: ClusterBox, ports: Ports): string {
+  const p = ports.get(`${a.path}\0${b.path}`) ?? { out: 0.5, in: 0.5 };
+  if (b.y >= a.y + a.h) {
+    const x1 = a.x + a.w * p.out;
+    const y1 = a.y + a.h;
+    const x2 = b.x + b.w * p.in;
+    const y2 = b.y;
+    const mid = (y1 + y2) / 2;
+    return `M${x1},${y1} C${x1},${mid} ${x2},${mid} ${x2},${y2}`;
+  }
+  const y1 = a.y + CLUSTER_HEAD / 2;
+  const y2 = b.y + CLUSTER_HEAD / 2;
+  const right = b.x > a.x;
+  const x1 = right ? a.x + a.w : a.x;
+  const x2 = right ? b.x : b.x + b.w;
+  const bend = Math.max(20, Math.abs(x2 - x1) / 2);
+  const dir = right ? 1 : -1;
+  return `M${x1},${y1} C${x1 + dir * bend},${y1 - 24} ${x2 - dir * bend},${y2 - 24} ${x2},${y2}`;
 }
 
 /**

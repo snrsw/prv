@@ -44,6 +44,10 @@ describe("layoutCallGraph", () => {
     expect(order).toEqual(["a.ts:20", "a.ts:1", "a.ts:10"]);
   });
 
+  test("one file edge per pair of files with a call between them", () => {
+    expect(layout.fileEdges).toEqual([{ from: "a.ts", to: "b.ts" }]);
+  });
+
   test("files with no call are listed, not drawn", () => {
     expect(layout.unlinked).toEqual(["c.ts:1"]);
   });

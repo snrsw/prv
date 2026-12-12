@@ -11,6 +11,8 @@ export type CallLayout = {
   clusters: ClusterBox[];
   nodes: FnBox[];
   edges: { from: string; to: string }[];
+  /** One per pair of files with a call between them, by path. */
+  fileEdges: { from: string; to: string }[];
   width: number;
   height: number;
   /** Functions of files with no call to or from another changed function. */
@@ -23,7 +25,8 @@ export const CLUSTER_HEAD = 18;
 const FN_GAP = 4;
 const CLUSTER_W = NODE_W + CLUSTER_PAD * 2;
 const GAP_X = 16;
-const GAP_Y = 30;
+// Room between rows for the file-to-file arrows.
+const GAP_Y = 40;
 const GAP_WRAP = 12;
 const PAD = 8;
 
@@ -97,7 +100,18 @@ export function layoutCallGraph(graph: CallGraph, maxWidth = Infinity): CallLayo
   });
   const height = clusters.length === 0 ? 0 : y - GAP_WRAP + PAD;
   const unlinked = graph.nodes.filter((n) => !linkedFiles.has(n.path)).map((n) => n.id);
-  return { clusters, nodes, edges: graph.edges, width, height, unlinked };
+  const fileEdgeList = Object.entries(fileEdges).flatMap(([from, tos]) =>
+    tos.sort().map((to) => ({ from, to })),
+  );
+  return {
+    clusters,
+    nodes,
+    edges: graph.edges,
+    fileEdges: fileEdgeList,
+    width,
+    height,
+    unlinked,
+  };
 }
 
 /** A file's functions, callers before the functions they call (within the file), then by line. */

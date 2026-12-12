@@ -3606,3 +3606,13 @@ tr.prv-expand-clickable:hover .d2h-info {
   fill: var(--accent-fg);
   text-decoration: underline;
 }
+.call-cluster {
+  transition: opacity 120ms ease;
+}
+.call-cluster.dimmed {
+  opacity: 0.45;
+}
+/* File arrows run under the boxes, whose fill hides any part behind one. */
+.call-file-edge {
+  stroke: var(--fg-subtle);
+}
