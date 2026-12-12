@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { DepEdges } from "../../deps/graph";
 import { layoutDepGraph, NODE_H, NODE_W, type GraphNode } from "../depGraphLayout";
+import { chainOf } from "../chain";
 
 const LABEL_CHARS = 14;
+const NONE: ReadonlySet<string> = new Set();
 
 /** How one node of a GraphCanvas looks. */
 export type NodeLook = {
@@ -63,18 +65,14 @@ export function GraphCanvas({
     activeRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [activeKey]);
 
-  // The hovered node, or else the single active one, lights its direct
-  // neighbours and fades the rest.
+  // The hovered node, or else the single active one, lights its whole chain
+  // (what leads to it and what it leads to) and fades the rest.
   const focus = hover ?? (activeIds.length === 1 ? activeIds[0]! : null);
-  const neighbours = useMemo(() => {
-    const set = new Set<string>();
-    if (focus === null) return set;
-    for (const e of layout.edges) {
-      if (e.from === focus) set.add(e.to);
-      if (e.to === focus) set.add(e.from);
-    }
-    return set;
-  }, [focus, layout]);
+  const chain = useMemo(
+    () => (focus === null ? null : chainOf(layout.edges, focus)),
+    [focus, layout],
+  );
+  const neighbours = chain?.nodes ?? NONE;
   return (
     <div className="dep-graph" ref={rootRef}>
       {layout.nodes.length > 0 ? (
@@ -100,7 +98,7 @@ export function GraphCanvas({
             {layout.edges.map((e) => {
               const a = byId.get(e.from)!;
               const b = byId.get(e.to)!;
-              const lit = focus !== null && (e.from === focus || e.to === focus);
+              const lit = chain !== null && chain.edges.has(e);
               return (
                 <path
                   key={`${e.from}\0${e.to}`}

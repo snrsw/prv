@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CallGraph as CallGraphData, FnNode } from "../../shared/calls";
 import { CLUSTER_HEAD, layoutCallGraph, type ClusterBox, type FnBox } from "../callGraphLayout";
 import { basename } from "../paths";
+import { chainOf } from "../chain";
 
 const LABEL_CHARS = 16;
 const FILE_CHARS = 18;
+const NONE: ReadonlySet<string> = new Set();
 
 /**
  * The Calls view: the changed functions grouped into one box per file,
@@ -48,32 +50,25 @@ export function CallGraph({
   }, [activePath]);
 
   const clusterByPath = useMemo(() => new Map(layout.clusters.map((c) => [c.path, c])), [layout]);
-  // A hovered file lights the arrows to and from it, and the files at their other end.
+  // A hovered file lights its chain of file arrows: the files leading to it and those it leads to.
   const [hoverFile, setHoverFile] = useState<string | null>(null);
-  const fileNeighbours = useMemo(() => {
-    const set = new Set<string>();
-    for (const e of layout.fileEdges) {
-      if (e.from === hoverFile) set.add(e.to);
-      if (e.to === hoverFile) set.add(e.from);
-    }
-    return set;
-  }, [hoverFile, layout]);
-
-  // A hovered function shows its own calls, and lights the functions at their other end.
-  const hoverEdges = useMemo(
-    () =>
-      hover === null
-        ? []
-        : layout.edges.filter(
-            (e) => (e.from === hover || e.to === hover) && boxById.has(e.from) && boxById.has(e.to),
-          ),
-    [hover, layout, boxById],
+  const fileChain = useMemo(
+    () => (hoverFile === null ? null : chainOf(layout.fileEdges, hoverFile)),
+    [hoverFile, layout],
   );
-  const neighbours = useMemo(() => {
-    const set = new Set<string>();
-    for (const e of hoverEdges) set.add(e.from === hover ? e.to : e.from);
-    return set;
-  }, [hover, hoverEdges]);
+  const fileNeighbours = fileChain?.nodes ?? NONE;
+
+  // A hovered function shows the calls along its whole chain (its callers'
+  // callers, its callees' callees), and lights the functions on it.
+  const fnChain = useMemo(
+    () => (hover === null ? null : chainOf(layout.edges, hover)),
+    [hover, layout],
+  );
+  const hoverEdges = useMemo(
+    () => [...(fnChain?.edges ?? [])].filter((e) => boxById.has(e.from) && boxById.has(e.to)),
+    [fnChain, boxById],
+  );
+  const neighbours = fnChain?.nodes ?? NONE;
 
   if (graph.nodes.length === 0) {
     return <div className="sidebar-empty">No changed functions.</div>;
@@ -109,7 +104,7 @@ export function CallGraph({
             {layout.fileEdges.map((e) => {
               const a = clusterByPath.get(e.from)!;
               const b = clusterByPath.get(e.to)!;
-              const lit = hoverFile !== null && (e.from === hoverFile || e.to === hoverFile);
+              const lit = fileChain !== null && fileChain.edges.has(e);
               const dim = hover !== null || (hoverFile !== null && !lit);
               return (
                 <path
