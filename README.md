@@ -2,7 +2,7 @@
 
 A local, GitHub-style diff viewer for reviewing changes before you commit — especially changes a coding agent made.
 
-![prv showing a diff, with the sidebar's Deps graph highlighting what FileTree.tsx imports and what imports it](./assets/screenshot.png)
+![prv showing a diff, with the sidebar's Calls graph tracing the call chain through search: its direct callers and callees solid, the rest of the chain dashed](./assets/screenshot.png)
 
 - **Review** `HEAD` against your working tree, or any two refs, as a pull request.
 - **Navigate** by directory, by import, or by call: the Deps view shows how the changed files import each other, and the Calls view how the changed functions call each other, each as a graph or a tree. Hover a node to trace its whole chain, `A → B → C → D`.
@@ -35,6 +35,12 @@ prv --help             # all options, and the comment and describe subcommands
 ```
 
 A file git can't diff, such as one outside the repository or one it ignores, is shown whole.
+
+## Jump to code
+
+Click a name in the diff to jump to its definition. The side pane's **Symbol** tab lists every definition, with its code, and every reference, so you can see where a changed function is used without leaving the review.
+
+![The side pane's Symbol tab for langOf, listing three definitions with their code and six references, next to the diff at the definition](./assets/code-navigation.png)
 
 ## Comment with your agent
 
