@@ -800,6 +800,11 @@ html.prv-col-resize * {
 }
 .chat-panel.is-drawer {
   right: 0;
+  /* The drawer overlays the page edge to edge; no floating-card inset. */
+  margin: 0;
+  border-radius: 0;
+  border-width: 0 0 0 1px;
+  height: calc(100vh - var(--topbar-h));
   /* The inline `width` rules; the flex basis is for the inline panel. */
   flex-basis: auto;
 }
@@ -1825,11 +1830,16 @@ tr.prv-expand-clickable:hover .d2h-info {
      would beat the 380px basis and stretch the panel over the diff. */
   min-width: 0;
   background: var(--canvas-default);
-  border-left: 1px solid var(--border-default);
+  /* A floating card like the diff's file cards, set apart from the topbar and
+     the window edge (the main column's padding is the gap on its left). */
+  border: 1px solid var(--border-default);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  margin: var(--sp-4) var(--sp-4) var(--sp-4) 0;
   position: sticky;
-  top: var(--topbar-h);
+  top: calc(var(--topbar-h) + var(--sp-4));
   align-self: flex-start;
-  height: calc(100vh - var(--topbar-h));
+  height: calc(100vh - var(--topbar-h) - 2 * var(--sp-4));
   /* display toggled inline; flex layout when shown */
   flex-direction: column;
 }
