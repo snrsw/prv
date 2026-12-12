@@ -14,6 +14,8 @@ export function chainOf<E extends Edge>(
   focus: string,
 ): {
   nodes: Set<string>;
+  /** The nodes one edge from the focus, either way: its direct callers and callees. */
+  direct: Set<string>;
   edges: Set<E>;
 } {
   const out = new Map<string, E[]>();
@@ -34,7 +36,10 @@ export function chainOf<E extends Edge>(
   );
   const nodes = new Set([...down.nodes, ...up.nodes]);
   nodes.delete(focus);
-  return { nodes, edges: new Set([...down.edges, ...up.edges]) };
+  const direct = new Set<string>();
+  for (const e of out.get(focus) ?? []) if (e.to !== focus) direct.add(e.to);
+  for (const e of into.get(focus) ?? []) if (e.from !== focus) direct.add(e.from);
+  return { nodes, direct, edges: new Set([...down.edges, ...up.edges]) };
 }
 
 function walk<E extends Edge>(

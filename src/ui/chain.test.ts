@@ -12,6 +12,7 @@ describe("chainOf", () => {
   test("the whole chain through the focus, both ways", () => {
     const c = chainOf(edges, "B");
     expect([...c.nodes].sort()).toEqual(["A", "C", "D", "Y"]);
+    expect([...c.direct].sort()).toEqual(["A", "C", "Y"]);
     expect(keys(c.edges)).toEqual(["A>B", "B>C", "B>Y", "C>D"]);
   });
 

@@ -978,12 +978,22 @@ html.prv-col-resize * {
 .dep-arrow.lit path {
   fill: var(--accent-fg);
 }
+.dep-arrow.far path {
+  fill: var(--accent-fg);
+  opacity: 0.75;
+}
 .dep-edge.back {
   stroke-dasharray: 4 3;
 }
+/* On the focused node's chain: a direct link is thick and solid, an indirect one thin and dashed. */
 .dep-edge.lit {
   stroke: var(--accent-fg);
-  stroke-width: 1.75;
+  stroke-width: 2.25;
+}
+.dep-edge.lit.far {
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+  opacity: 0.75;
 }
 .dep-node {
   cursor: pointer;
@@ -1004,9 +1014,17 @@ html.prv-col-resize * {
   stroke-width: 2;
 }
 /* Direct imports and importers of the hovered or selected node; the rest fade. */
+.dep-node.hover rect {
+  stroke-width: 2;
+}
 .dep-node.linked rect {
   fill: var(--accent-subtle);
   stroke: var(--accent-fg);
+  stroke-width: 1.5;
+}
+.dep-node.linked-far rect {
+  stroke: var(--accent-fg);
+  stroke-dasharray: 3 2;
 }
 .dep-node.dimmed,
 .dep-edge.dimmed {

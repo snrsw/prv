@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- **Update**: [File list views](/notation/file-list-views.md) — on a hovered chain, direct links are solid and thick, indirect ones dashed and thin; same-file call arcs nest by length.
+
 - **Update**: [File list views](/notation/file-list-views.md) — hovering a node in the Deps or Calls graph lights its whole chain, upstream and downstream, not only its direct links.
 
 - **Update**: [File list views](/notation/file-list-views.md) — the Graph view joins Deps: Deps and Calls each have a Graph / Tree switch, and the top switch is Tree / Deps / Calls.

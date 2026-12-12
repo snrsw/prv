@@ -65,8 +65,11 @@ export function CallGraph({
     [hover, layout],
   );
   const hoverEdges = useMemo(
-    () => [...(fnChain?.edges ?? [])].filter((e) => boxById.has(e.from) && boxById.has(e.to)),
-    [fnChain, boxById],
+    () =>
+      [...(fnChain?.edges ?? [])]
+        .filter((e) => boxById.has(e.from) && boxById.has(e.to))
+        .sort((a, b) => Number(isDirect(a, hover)) - Number(isDirect(b, hover))),
+    [fnChain, boxById, hover],
   );
   const neighbours = fnChain?.nodes ?? NONE;
 
@@ -84,7 +87,7 @@ export function CallGraph({
             aria-label="Call graph of the changed functions, grouped by file"
           >
             <defs>
-              {(["", "lit"] as const).map((k) => (
+              {(["", "lit", "far"] as const).map((k) => (
                 <marker
                   key={k}
                   id={`call-arrow${k && "-" + k}`}
@@ -105,13 +108,16 @@ export function CallGraph({
               const a = clusterByPath.get(e.from)!;
               const b = clusterByPath.get(e.to)!;
               const lit = fileChain !== null && fileChain.edges.has(e);
+              const far = lit && e.from !== hoverFile && e.to !== hoverFile;
               const dim = hover !== null || (hoverFile !== null && !lit);
               return (
                 <path
                   key={`${e.from}\0${e.to}`}
-                  className={`dep-edge call-file-edge${lit ? " lit" : dim ? " dimmed" : ""}`}
+                  className={`dep-edge call-file-edge${lit ? (far ? " lit far" : " lit") : dim ? " dimmed" : ""}`}
                   d={e.points ? roundedPath(e.points) : cycleEdgePath(a, b)}
-                  markerEnd={lit ? "url(#call-arrow-lit)" : "url(#call-arrow)"}
+                  markerEnd={
+                    far ? "url(#call-arrow-far)" : lit ? "url(#call-arrow-lit)" : "url(#call-arrow)"
+                  }
                 />
               );
             })}
@@ -160,7 +166,11 @@ export function CallGraph({
                   className={
                     "dep-node" +
                     (hover === n.id ? " hover" : "") +
-                    (neighbours.has(n.id) ? " linked" : "") +
+                    (fnChain?.direct.has(n.id)
+                      ? " linked"
+                      : neighbours.has(n.id)
+                        ? " linked-far"
+                        : "") +
                     (hover !== null && n.id !== hover && !neighbours.has(n.id) ? " dimmed" : "")
                   }
                   transform={`translate(${n.x},${n.y})`}
@@ -187,15 +197,19 @@ export function CallGraph({
                 </g>
               );
             })}
-            {/* The hovered function's own calls, over everything; none of them at rest. */}
-            {hoverEdges.map((e) => (
-              <path
-                key={`${e.from}\0${e.to}`}
-                className="dep-edge lit call-fn-edge"
-                d={callEdgePath(boxById.get(e.from)!, boxById.get(e.to)!)}
-                markerEnd="url(#call-arrow-lit)"
-              />
-            ))}
+            {/* The calls on the hovered function's chain, over everything; none at rest.
+                Its own calls are drawn last, so they sit over the indirect ones. */}
+            {hoverEdges.map((e) => {
+              const far = e.from !== hover && e.to !== hover;
+              return (
+                <path
+                  key={`${e.from}\0${e.to}`}
+                  className={`dep-edge lit call-fn-edge${far ? " far" : ""}`}
+                  d={callEdgePath(boxById.get(e.from)!, boxById.get(e.to)!)}
+                  markerEnd={far ? "url(#call-arrow-far)" : "url(#call-arrow-lit)"}
+                />
+              );
+            })}
           </svg>
         </div>
       )}
@@ -254,6 +268,11 @@ function cycleEdgePath(a: ClusterBox, b: ClusterBox): string {
   return `M${x1},${y1} C${x1 + dir * bend},${y1 - 24} ${x2 - dir * bend},${y2 - 24} ${x2},${y2}`;
 }
 
+/** A call to or from the hovered function itself, not further along its chain. */
+function isDirect(e: { from: string; to: string }, hover: string | null): boolean {
+  return e.from === hover || e.to === hover;
+}
+
 /**
  * An arrow between two function boxes. One stacked above or below the other
  * (in the same file box, or one column) curves out along their right edges;
@@ -265,9 +284,14 @@ function callEdgePath(a: FnBox, b: FnBox): string {
   if (Math.abs(a.x - b.x) < a.w / 2) {
     const x1 = a.x + a.w;
     const x2 = b.x + b.w;
-    // Stay inside the file box's padding and half the gap beside it.
-    const bulge = Math.min(12, 5 + Math.abs(by - ay) / 12);
-    return `M${x1},${ay} C${x1 + bulge},${ay} ${x2 + bulge},${by} ${x2},${by}`;
+    // Shown only on hover, over everything, so a longer arc may bulge
+    // further out: arcs of different lengths nest instead of stacking.
+    // An arrow leaves above a box's middle and arrives below it, so the
+    // arrows out of and into one box don't meet at a point.
+    const bulge = Math.min(72, 10 + Math.abs(by - ay) * 0.3);
+    const y1 = ay - 4;
+    const y2 = by + 4;
+    return `M${x1},${y1} C${x1 + bulge},${y1} ${x2 + bulge},${y2} ${x2},${y2}`;
   }
   const right = b.x > a.x;
   const x1 = right ? a.x + a.w : a.x;

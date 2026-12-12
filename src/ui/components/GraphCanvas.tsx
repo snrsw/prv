@@ -79,7 +79,7 @@ export function GraphCanvas({
         <div className="dep-graph-canvas">
           <svg width={layout.width} height={layout.height} role="group" aria-label={ariaLabel}>
             <defs>
-              {(["", "lit"] as const).map((k) => (
+              {(["", "lit", "far"] as const).map((k) => (
                 <marker
                   key={k}
                   id={`dep-arrow${k && "-" + k}`}
@@ -99,12 +99,15 @@ export function GraphCanvas({
               const a = byId.get(e.from)!;
               const b = byId.get(e.to)!;
               const lit = chain !== null && chain.edges.has(e);
+              const far = lit && e.from !== focus && e.to !== focus;
               return (
                 <path
                   key={`${e.from}\0${e.to}`}
-                  className={`dep-edge${lit ? " lit" : focus !== null ? " dimmed" : ""}${e.back ? " back" : ""}`}
+                  className={`dep-edge${lit ? (far ? " lit far" : " lit") : focus !== null ? " dimmed" : ""}${e.back ? " back" : ""}`}
                   d={edgePath(a, b, e.back)}
-                  markerEnd={lit ? "url(#dep-arrow-lit)" : "url(#dep-arrow)"}
+                  markerEnd={
+                    far ? "url(#dep-arrow-far)" : lit ? "url(#dep-arrow-lit)" : "url(#dep-arrow)"
+                  }
                 />
               );
             })}
@@ -122,7 +125,11 @@ export function GraphCanvas({
                     (l.active ? " active" : "") +
                     (l.viewed ? " viewed" : "") +
                     (hover === n.path ? " hover" : "") +
-                    (neighbours.has(n.path) ? " linked" : "") +
+                    (chain?.direct.has(n.path)
+                      ? " linked"
+                      : neighbours.has(n.path)
+                        ? " linked-far"
+                        : "") +
                     (focus !== null && n.path !== focus && !neighbours.has(n.path) ? " dimmed" : "")
                   }
                   transform={`translate(${n.x},${n.y})`}
