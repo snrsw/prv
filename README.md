@@ -35,6 +35,12 @@ prv --help             # all options, and the comment and describe subcommands
 
 A file git can't diff, such as one outside the repository or one it ignores, is shown whole.
 
+## Comment with your agent
+
+Drag across lines in the gutter to comment on them. **Send now** gives the comment to your agent right away: it answers in the thread, or edits the files if you asked for a change. **Add to batch** holds the comment until **Finish review** sends all pending comments together.
+
+![A comment on three lines of depForest.ts asking why tests sort last, answered by Claude Code in the thread](./assets/comment-thread.png)
+
 ## Use with Claude Code
 
 ```sh
