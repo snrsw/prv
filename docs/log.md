@@ -2,7 +2,7 @@
 
 ## 2026-12-12
 
-- **Update**: [Change description](/concepts/change-description.md) — a side-pane toggle icon at the topbar's right end, mirroring the file-tree toggle, opens or closes the pane on the last-used tab.
+- **Update**: [Change description](/concepts/change-description.md) — a side-pane toggle icon at the topbar's right end (a panel with an in/out arrow) opens or closes the pane on the last-used tab.
 
 - **Update**: [Change description](/concepts/change-description.md) — the description moved from a card above the diff to the side pane's Overview tab, next to Chat. A one-line Overview card stays above the diff; a description opens the tab on page load until you hide it; a diagram opens full size on click. Updated [Diff chat](/concepts/diff-chat.md), [Keyboard shortcuts](/notation/keyboard-shortcuts.md) (`o`) and [Agent activity](/notation/agent-activity.md).
 

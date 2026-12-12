@@ -771,7 +771,7 @@ export function App() {
             aria-pressed={sideOpen}
             onClick={() => applySide(togglePane({ open: side.open, tab: sideTab }))}
           >
-            <SidePaneIcon />
+            <SidePaneIcon open={sideOpen} />
           </button>
         </div>
       </header>
@@ -933,11 +933,27 @@ function PanelResizer({ panel, label }: { panel: ResizablePanel; label: string }
   );
 }
 
-/** SidebarIcon mirrored: the narrow column on the right, for the side pane. */
-function SidePaneIcon() {
+/**
+ * The side-pane toggle: a window with its right column ruled off, and an
+ * arrow saying what a click does — pointing in (←) to open the pane, out (→)
+ * to close it. Distinct from the file tree's SidebarIcon on purpose.
+ */
+function SidePaneIcon({ open }: { open: boolean }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-      <path d="M2 2h12v12H2V2zm1 1v10h5V3H3zm6 0v10h4V3H9z" />
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="1.75" y="2.25" width="12.5" height="11.5" rx="2" />
+      <path d="M10.25 2.25v11.5" />
+      <path d={open ? "M5 6.25 6.75 8 5 9.75" : "M6.75 6.25 5 8l1.75 1.75"} />
     </svg>
   );
 }
