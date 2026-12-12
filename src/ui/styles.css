@@ -1095,21 +1095,29 @@ html.prv-col-resize * {
   flex: 0 1 auto;
   white-space: nowrap;
   min-width: 0;
+  /* Never paint past its box: the copy button sits right after it. */
+  overflow: hidden;
 }
 /* A deep path gives way from its left, so the file name always shows (#62):
    the directory part overflows as RTL text (ellipsis at the start), while the
    <bdi> inside keeps the segments themselves in reading order. */
 .file-card-dir {
   color: var(--fg-muted);
-  flex: 0 1 auto;
+  /* Gives way long before the name does. */
+  flex: 0 1000 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   direction: rtl;
   text-align: left;
 }
+/* Once the directory is gone, a card too narrow for the name cuts it with an
+   ellipsis rather than running it under the copy button. */
 .file-card-name {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .copy-path-btn {
