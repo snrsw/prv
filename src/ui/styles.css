@@ -705,8 +705,12 @@ input:focus-visible {
   top: 0;
   background: var(--canvas-default);
   z-index: 1;
+  display: flex;
+  gap: var(--sp-2);
 }
 .sidebar-search input {
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
   font: inherit;
   font-size: 13px;
@@ -873,6 +877,151 @@ html.prv-col-resize * {
 }
 
 /* ---- File tree ---- */
+
+/* Tree / Deps switch beside the filter. */
+.file-view-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.file-view-toggle button {
+  font: inherit;
+  font-size: 12px;
+  padding: 0 8px;
+  border: 0;
+  background: var(--canvas-subtle);
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.file-view-toggle button + button {
+  border-left: 1px solid var(--border-default);
+}
+.file-view-toggle button[aria-pressed="true"] {
+  background: var(--canvas-default);
+  color: var(--fg-default);
+  font-weight: 600;
+}
+.file-view-toggle button:focus-visible {
+  outline: 2px solid var(--accent-emphasis);
+  outline-offset: -2px;
+}
+
+/* Deps view: the directory after the file name, and echo rows for files listed above. */
+.tree-dir {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+.tree-row.echo .tree-name {
+  color: var(--fg-muted);
+}
+.tree-echo {
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+.tree-chevron-toggle {
+  cursor: pointer;
+  border-radius: 4px;
+}
+.tree-chevron-toggle:hover {
+  background: var(--canvas-emphasis);
+}
+.file-tree-flat {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Graph view: importers above what they import. Scrolls sideways when a layer is wider than the sidebar. */
+/* Measured for wrapping, so it must take the sidebar's width, not the SVG's. */
+.dep-graph {
+  width: 100%;
+  min-width: 0;
+}
+.dep-graph-canvas {
+  overflow-x: auto;
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border-muted);
+}
+.dep-graph-canvas svg {
+  display: block;
+  margin: 0 auto;
+}
+.dep-edge {
+  fill: none;
+  stroke: var(--border-default);
+  stroke-width: 1.25;
+}
+.dep-arrow path {
+  fill: var(--fg-muted);
+}
+.dep-arrow.lit path {
+  fill: var(--accent-fg);
+}
+.dep-edge.back {
+  stroke-dasharray: 4 3;
+}
+.dep-edge.lit {
+  stroke: var(--accent-fg);
+  stroke-width: 1.75;
+}
+.dep-node {
+  cursor: pointer;
+  outline: none;
+}
+.dep-node rect {
+  fill: var(--canvas-default);
+  stroke: var(--border-default);
+}
+.dep-node.hover rect,
+.dep-node:focus-visible rect {
+  fill: var(--canvas-subtle);
+  stroke: var(--accent-fg);
+}
+.dep-node.active rect {
+  fill: var(--canvas-emphasis);
+  stroke: var(--accent-fg);
+  stroke-width: 2;
+}
+/* Direct imports and importers of the hovered or selected node; the rest fade. */
+.dep-node.linked rect {
+  fill: var(--accent-subtle);
+  stroke: var(--accent-fg);
+}
+.dep-node.dimmed,
+.dep-edge.dimmed {
+  opacity: 0.35;
+}
+.dep-node,
+.dep-edge {
+  transition: opacity 120ms ease;
+}
+.dep-node text {
+  font-size: 12px;
+  fill: var(--fg-default);
+}
+.dep-node.viewed text {
+  fill: var(--fg-muted);
+}
+.dep-node-badge {
+  fill: var(--accent-subtle);
+}
+.dep-node .dep-node-badge-text {
+  font-size: 9px;
+  font-weight: 600;
+  fill: var(--accent-fg);
+}
+
+.tree-section {
+  padding: var(--sp-2) var(--sp-3) var(--sp-1);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
 
 .file-tree,
 .file-tree ul {

@@ -83,9 +83,9 @@ function pathToAnchor(path: string): string {
   return "file-" + path;
 }
 
-function buildDiffUrl(mode: ServerMode | null): string {
-  if (!mode) return "/api/diff";
-  const url = new URL("/api/diff", window.location.origin);
+function buildDiffUrl(mode: ServerMode | null, path = "/api/diff"): string {
+  if (!mode) return path;
+  const url = new URL(path, window.location.origin);
   encodeMode(mode, url.searchParams);
   return url.pathname + url.search;
 }
@@ -827,6 +827,7 @@ export function App() {
                 ) : (
                   <FileTree
                     files={files}
+                    depsUrl={buildDiffUrl(loadedMode?.mode ?? null, "/api/deps")}
                     onSelect={onSelect}
                     activePath={activePath}
                     openByFile={openByFile}

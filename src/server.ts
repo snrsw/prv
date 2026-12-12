@@ -8,6 +8,7 @@ import {
   readDescription,
   writeDescription,
 } from "./description/store";
+import { computeDeps } from "./deps/graph";
 import { computeDiff } from "./diff/engine";
 import type { DiffMode } from "./diff/types";
 import { loadFile } from "./file/loader";
@@ -117,6 +118,17 @@ export function createServer(options: ServerOptions): Bun.Server<WsData> {
           if (!mode) return Response.json({ error: "no mode" }, { status: 400 });
           try {
             return Response.json(await computeDiff(mode));
+          } catch (err) {
+            return Response.json({ error: errorMessage(err) }, { status: 400 });
+          }
+        },
+      },
+      "/api/deps": {
+        GET: async (req) => {
+          const mode = decodeMode(new URL(req.url).searchParams) ?? defaultMode;
+          if (!mode) return Response.json({ error: "no mode" }, { status: 400 });
+          try {
+            return Response.json(await computeDeps(mode, await computeDiff(mode)));
           } catch (err) {
             return Response.json({ error: errorMessage(err) }, { status: 400 });
           }
