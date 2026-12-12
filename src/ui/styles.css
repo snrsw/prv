@@ -12,32 +12,32 @@
  */
 :root {
   --canvas-default: #ffffff;
-  --canvas-subtle: #f6f8fa;
-  --canvas-inset: #f6f8fa;
+  --canvas-subtle: #fafbfc;
+  --canvas-inset: #fafbfc;
   /* One step past hover: the selected tree row, and keyboard focus on it. */
-  --canvas-emphasis: #eaeef2;
-  --border-default: #d1d9e0;
-  --border-muted: #d8dee4;
-  --fg-default: #1f2328;
-  --fg-muted: #59636e;
-  --fg-subtle: #6e7781;
+  --canvas-emphasis: #f0f3f6;
+  --border-default: #e3e8ed;
+  --border-muted: #ebeef2;
+  --fg-default: #3a4048;
+  --fg-muted: #6a737d;
+  --fg-subtle: #868e96;
   /* Text on a solid emphasis fill (primary button, critical badge). */
   --fg-on-emphasis: #ffffff;
   --icon-directory: #54aeff;
   --accent-fg: #0969da;
   --accent-emphasis: #0969da;
-  --accent-subtle: #ddf4ff;
+  --accent-subtle: #eef7ff;
   --accent-ring: rgba(9, 105, 218, 0.15);
   --success-fg: #1a7f37;
   --success-emphasis: #1f883d;
-  --success-subtle: #dafbe1;
+  --success-subtle: #ebfaee;
   --danger-fg: #d1242f;
   --danger-emphasis: #cf222e;
-  --danger-subtle: #ffebe9;
+  --danger-subtle: #fff4f3;
   --attention-fg: #9a6700;
   --attention-emphasis: #bf8700;
-  --attention-subtle: #fff8c5;
-  --diffstat-empty: #d1d9e0;
+  --attention-subtle: #fffae0;
+  --diffstat-empty: #e3e8ed;
   --button-primary-border: rgba(31, 35, 40, 0.15);
   /* Shadows stay near-black; dark mode raises the alpha so they still read
      against a dark canvas. */
@@ -47,14 +47,14 @@
   /* Dims the page behind a modal (the shortcut help). */
   --overlay-backdrop: rgba(31, 35, 40, 0.4);
 
-  --add-line-bg: #dafbe1;
-  --del-line-bg: #ffebe9;
-  --gutter-add-bg: #aceebb;
-  --gutter-del-bg: #ffaba8;
+  --add-line-bg: #effbf2;
+  --del-line-bg: #fff4f3;
+  --gutter-add-bg: #d4f4dc;
+  --gutter-del-bg: #ffd6d4;
   /* Yellow, not the hunk-header blue: a replaced line and "hidden lines
      here" must not share a colour across the Diff and File views. */
-  --gutter-mod-bg: #fae17d;
-  --gutter-hunk-bg: #b6e3ff;
+  --gutter-mod-bg: #fcefb8;
+  --gutter-hunk-bg: #dff1ff;
 
   /* Type scale */
   --fs-ui: 13px;
