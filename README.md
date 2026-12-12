@@ -5,7 +5,8 @@ A local, GitHub-style diff viewer for reviewing changes before you commit — es
 ![prv showing a diff, with the sidebar's Deps graph highlighting what FileTree.tsx imports and what imports it](./assets/screenshot.png)
 
 - **Review** `HEAD` against your working tree, or any two refs, as a pull request.
-- **Navigate** by directory, by import, or by call: the Deps view shows how the changed files import each other, and the Calls view how the changed functions call each other, each as a graph or a tree.
+- **Navigate** by directory, by import, or by call: the Deps view shows how the changed files import each other, and the Calls view how the changed functions call each other, each as a graph or a tree. Hover a node to trace its whole chain, `A → B → C → D`.
+- **Jump to code**: click a name in the diff to go to its definition, with its definitions and references listed in the side pane.
 - **Comment** on lines, then send the comments to your coding agent, one at a time or as a batch.
 - **Ask an agent** to review the diff, chat about it, or describe it.
 
