@@ -200,7 +200,8 @@ function callEdgePath(a: FnBox, b: FnBox): string {
   if (Math.abs(a.x - b.x) < a.w / 2) {
     const x1 = a.x + a.w;
     const x2 = b.x + b.w;
-    const bulge = Math.min(40, 10 + Math.abs(by - ay) / 6);
+    // Stay inside the file box's padding and half the gap beside it.
+    const bulge = Math.min(12, 5 + Math.abs(by - ay) / 12);
     return `M${x1},${ay} C${x1 + bulge},${ay} ${x2 + bulge},${by} ${x2},${by}`;
   }
   const right = b.x > a.x;
