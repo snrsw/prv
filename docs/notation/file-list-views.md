@@ -11,12 +11,12 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-13T00:00:00Z }
 
 The **Tree / Deps / Graph / Calls** switch beside the filter picks how the sidebar shows the change. The choice is kept in the browser.
 
-| View  | Arrangement                                                                                                  |
-| ----- | ------------------------------------------------------------------------------------------------------------ |
-| Tree  | By directory. Single-child directories share one row.                                                        |
-| Deps  | By import. Each changed file sits under the changed files that import it, with its directory after the name. |
-| Graph | By import, drawn as boxes and arrows. Files that import sit above the files they import.                     |
-| Calls | The changed functions, drawn as boxes and arrows. Callers sit above the functions they call.                 |
+| View  | Arrangement                                                                                                          |
+| ----- | -------------------------------------------------------------------------------------------------------------------- |
+| Tree  | By directory. Single-child directories share one row.                                                                |
+| Deps  | By import. Each changed file sits under the changed files that import it, with its directory after the name.         |
+| Graph | By import, drawn as boxes and arrows. Files that import sit above the files they import.                             |
+| Calls | The changed functions, drawn as boxes and arrows inside one box per file. Callers sit above the functions they call. |
 
 The filter applies to all four; Calls keeps the functions in the files it keeps. In Deps, Graph, and Calls, a filtered-out file breaks the links through it.
 
@@ -39,7 +39,17 @@ Hover a node for its full path; click it (or press Enter) to open the file. File
 
 # Calls nodes
 
-Each box is a changed function, named without its file; hover it for `name — path:line`. Rows, wrapping, arrows, focus, and fading work as in the Graph view, with `A → B` meaning `A` refers to `B`. The boxes of the functions in the active file are outlined. Click a box (or press Enter) to jump to the function. Changed functions that call, and are called by, no other changed function are listed under **Unlinked**, with their file name.
+Each changed function is a box, grouped into a dashed box per file with the file name on top. A file sits above the files its functions call into, in rows by the longest such chain, as files do in the Graph view; files whose calls stay inside them come in the last row. Inside a file, callers come before the functions they call, then line order.
+
+| Notation                          | Meaning                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| arrow `A → B` between files       | `A` refers to `B`; it leaves the side of `A` that faces `B`              |
+| arc along a file box's right edge | A reference between two functions of one file (or stacked in one column) |
+| blue file box                     | The active file                                                          |
+| blue arrows, light-blue boxes     | References to and from the hovered function, and those functions         |
+| faded box or arrow                | Not connected to the hovered function                                    |
+
+Hover a function for `name — path:line`; click it (or press Enter) to jump to it. Click a file name to open the file. Files whose changed functions call, and are called by, no other changed function are not drawn: their functions are listed under **Unlinked**, with their file name.
 
 A function is changed when a line the diff added or removed falls inside it. Only top-level functions and class methods are boxes: a closure or callback inside a function belongs to that function. `A` refers to `B` when `B`'s name appears in `A`'s body, outside comments and strings, and not as a property (`x.B`; `this.B` and `self.B` count). A name resolves to a function in the same file first, then to one in a file that `A`'s file imports (see the import table below). Functions are read from the new side; deleted files have none.
 

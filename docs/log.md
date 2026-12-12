@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- **Update**: [File list views](/notation/file-list-views.md) — the Calls view groups functions into one box per file; a file's name opens the file.
+
 - **Update**: [File list views](/notation/file-list-views.md) adds the Calls view: the changed functions as a call graph, callers above callees; a box jumps to its function (#110).
 
 - **Update**: [Code navigation](/concepts/code-navigation.md) — definitions show as multi-line snippets, and long lines in the Symbol tab end in `…`.
