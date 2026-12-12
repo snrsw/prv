@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Comment } from "../shared/comments";
+import { isDraftComment } from "./progress";
 
 /** How long the "Comment deleted — Undo" toast stays actionable. */
 export const UNDO_TOAST_MS = 6000;
@@ -83,7 +84,8 @@ export function useComments(ready: boolean) {
     (id: string) => {
       const { removed } = removeById(commentsRef.current, id);
       mutate((prev) => removeById(prev, id).comments);
-      if (removed) setLastRemoved(removed);
+      // Discarding an empty draft loses nothing, so it offers no undo.
+      if (removed && !isDraftComment(removed)) setLastRemoved(removed);
     },
     [mutate],
   );

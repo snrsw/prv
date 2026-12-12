@@ -4,12 +4,14 @@ title: Diff chat
 description: A read-only conversation with the local coding agent about the current diff.
 resource: https://github.com/snrsw/prv/blob/main/src/chat/agent.ts
 tags: [chat, agent]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-18T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
 ---
 
 # Definition
 
 The diff chat is a conversation about the whole current diff, opened with the **Chat** button. The agent answers read-only: it can read files but not change them.
+
+An empty chat offers three starter questions. Clicking one puts it in the input without sending it, because every question costs an agent turn.
 
 # Run modes
 

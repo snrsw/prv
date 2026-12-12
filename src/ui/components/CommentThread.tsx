@@ -10,6 +10,7 @@ import { ChatSettingsMenu } from "./ChatPanel";
 import { isPendingComment, type Comment, type StoredMessage } from "../../shared/comments";
 import { SEND_ACTIONS, setSendAction, useSendAction, type SendAction } from "../sendAction";
 import type { FileDiff } from "../types";
+import { isDraftComment } from "../progress";
 
 /** How the parent placed this thread in the diff. */
 export type ThreadPlacement = "anchored" | "moved" | "file-level";
@@ -65,6 +66,7 @@ export function CommentThread({
   const resolved = comment.status === "resolved";
   const isReview = comment.source === "review";
   const pending = isPendingComment(comment);
+  const draft = isDraftComment(comment);
   // The batch is about to answer this thread; a second agent turn on it would
   // race that one and answer it twice.
   const claimedByBatch = batchRunning && pending;
@@ -173,17 +175,21 @@ export function CommentThread({
           )}
         </span>
         <span className="prv-thread-actions">
-          <button
-            type="button"
-            className="prv-thread-btn"
-            onClick={() => setStatus(resolved ? "open" : "resolved")}
-          >
-            {resolved ? "Reopen" : "Resolve"}
-          </button>
+          {/* An empty draft has nothing to resolve; × discards it. */}
+          {!draft && (
+            <button
+              type="button"
+              className="prv-thread-btn"
+              onClick={() => setStatus(resolved ? "open" : "resolved")}
+            >
+              {resolved ? "Reopen" : "Resolve"}
+            </button>
+          )}
           <button
             type="button"
             className="prv-thread-close"
-            aria-label="Delete comment"
+            aria-label={draft ? "Discard draft" : "Delete comment"}
+            title={draft ? "Discard draft" : "Delete comment"}
             onClick={onRemove}
           >
             ×

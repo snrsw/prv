@@ -3,11 +3,19 @@
 import type { Comment, ReviewSeverity } from "../shared/comments";
 import type { FileUiState } from "./useFileUiState";
 
-/** Open comments (any source) per file path; files without any are absent. */
+/**
+ * A thread opened from the gutter but not written in yet: a draft, not a
+ * comment. The topbar and tree counts skip it until it holds a message.
+ */
+export function isDraftComment(c: Comment): boolean {
+  return c.source !== "review" && c.messages.length === 0;
+}
+
+/** Open comments (any source) per file path; files without any are absent. Drafts don't count. */
 export function openCommentsByFile(comments: Comment[]): Record<string, number> {
   const out: Record<string, number> = {};
   for (const c of comments) {
-    if (c.status === "open") out[c.file] = (out[c.file] ?? 0) + 1;
+    if (c.status === "open" && !isDraftComment(c)) out[c.file] = (out[c.file] ?? 0) + 1;
   }
   return out;
 }

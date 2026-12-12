@@ -15,7 +15,7 @@ function comment(over: Partial<Comment> & { file: string }): Comment {
     end: { old: null, new: 1 },
     anchorText: ["+x"],
     status: "open",
-    messages: [],
+    messages: [{ role: "user", text: "note" }],
     ...over,
   };
 }
@@ -29,6 +29,14 @@ describe("openCommentsByFile", () => {
       comment({ file: "c.ts" }),
     ]);
     expect(byFile).toEqual({ "a.ts": 2, "c.ts": 1 });
+  });
+
+  test("skips an empty draft until it holds a message", () => {
+    const byFile = openCommentsByFile([
+      comment({ file: "a.ts", messages: [] }),
+      comment({ file: "b.ts" }),
+    ]);
+    expect(byFile).toEqual({ "b.ts": 1 });
   });
 
   test("is empty without comments", () => {

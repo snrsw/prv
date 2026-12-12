@@ -4,7 +4,7 @@ title: Agent review
 description: Three read-only review agents run in parallel over the diff and leave their findings as comment threads.
 resource: https://github.com/snrsw/prv/blob/main/src/review/runner.ts
 tags: [review, agent]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-18T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
 sources:
   - id: decisions
     resource: https://github.com/snrsw/prv/blob/main/decisions.md
@@ -13,7 +13,7 @@ sources:
 
 # Definition
 
-An agent review is one run started by the **Review** button. It starts three read-only runs of the selected agent CLI at the same time, one per lens. A lens is a single review focus: correctness, silent failures, or test coverage.
+An agent review is one run started by the **Agent review** button in the topbar. It starts three read-only runs of the selected agent CLI at the same time, one per lens. A lens is a single review focus: correctness, silent failures, or test coverage.
 
 # Steps
 

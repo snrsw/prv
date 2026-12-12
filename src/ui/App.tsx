@@ -8,6 +8,7 @@ import { ModePicker } from "./components/ModePicker";
 import { OverviewPanel } from "./components/OverviewPanel";
 import { ReviewPanel } from "./components/ReviewPanel";
 import { ShortcutHelp } from "./components/ShortcutHelp";
+import { ChatIcon, RefreshIcon, SparkleIcon } from "./components/icons";
 import { findingsToComments } from "../review/transform";
 import { encodeMode } from "../shared/modeQuery";
 import type { ReviewSeverity } from "../shared/comments";
@@ -585,6 +586,9 @@ export function App() {
     [comments, findingOrder, focusComment],
   );
 
+  // What Finish review would send: the run's count while one is in flight.
+  const pendingCount = batchRunning ? (batch.run?.count ?? 0) : pending.length;
+
   return (
     <div className={"layout" + (compact ? " is-compact" : "")}>
       <header className="topbar">
@@ -604,10 +608,9 @@ export function App() {
               {mode.paths.join(", ")}
             </span>
           )}
-        </div>
-        <div className="topbar-meta">
+          {/* What is being compared sits next to the comparison, not among the actions. */}
           {files && (
-            <>
+            <span className="topbar-stats">
               <span className="meta-item">
                 <strong>{files.length}</strong> {mode?.kind === "files" ? "files" : "changed"}
               </span>
@@ -622,8 +625,11 @@ export function App() {
                   {openTotal} open
                 </span>
               )}
-            </>
+            </span>
           )}
+        </div>
+        {/* Actions in groups: view · refresh · agent · submit · help. */}
+        <div className="topbar-meta">
           <div className="mode-kind-toggle" role="tablist" aria-label="Diff layout">
             <button
               type="button"
@@ -644,24 +650,50 @@ export function App() {
               Split
             </button>
           </div>
-          <button type="button" className="refresh-btn" disabled={loading} onClick={refreshDiff}>
-            {loading ? "Refreshing…" : "Refresh"}
+          <button
+            type="button"
+            className={"icon-btn" + (loading ? " is-spinning" : "")}
+            disabled={loading}
+            aria-label={loading ? "Refreshing diff" : "Refresh diff"}
+            title={loading ? "Refreshing…" : "Refresh diff"}
+            onClick={refreshDiff}
+          >
+            <RefreshIcon />
           </button>
+          <span className="topbar-divider" aria-hidden="true" />
           <button
             type="button"
             className={"refresh-btn" + (reviewRunning ? " is-active" : "")}
+            title="Run the agent review lenses over this diff"
             disabled={!reviewRunning && (!files || files.length === 0)}
             onClick={reviewRunning ? review.stop : startReview}
           >
+            <SparkleIcon />
             {reviewRunning
               ? review.totalCount > 0
                 ? `Stop (${review.doneCount}/${review.totalCount})`
                 : "Stop"
-              : "Review"}
+              : "Agent review"}
           </button>
           <button
             type="button"
-            className={"refresh-btn" + (batchOpen || batchRunning ? " is-active" : "")}
+            className={"refresh-btn" + (chatOpen ? " is-active" : "")}
+            aria-pressed={chatOpen}
+            title="Ask the agent about this diff"
+            onClick={toggleChat}
+          >
+            <ChatIcon />
+            Chat
+          </button>
+          <span className="topbar-divider" aria-hidden="true" />
+          {/* The one primary action: send your pending comments. */}
+          <button
+            type="button"
+            className={
+              "topbar-primary" +
+              (batchOpen || batchRunning ? " is-active" : "") +
+              (pendingCount > 0 ? " has-pending" : "")
+            }
             aria-pressed={batchOpen}
             title="Send every pending comment to the agent in one turn"
             /* A run in flight keeps the button live even with nothing left
@@ -669,15 +701,8 @@ export function App() {
             disabled={!batchOpen && !batchRunning && pending.length === 0}
             onClick={() => (batchOpen ? closeBatch() : setBatchOpen(true))}
           >
-            Finish review ({batchRunning ? (batch.run?.count ?? 0) : pending.length})
-          </button>
-          <button
-            type="button"
-            className={"refresh-btn" + (chatOpen ? " is-active" : "")}
-            aria-pressed={chatOpen}
-            onClick={toggleChat}
-          >
-            Chat
+            Finish review
+            {pendingCount > 0 && <span className="topbar-primary-count">{pendingCount}</span>}
           </button>
           <button
             type="button"

@@ -4,7 +4,7 @@ title: Change description
 description: A PR-body-like overview of the local changes, stored in .prv/description.md and shown in the Overview pane above the diff.
 resource: https://github.com/snrsw/prv/blob/main/src/description/store.ts
 tags: [description, agent, cli]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-18T04:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
 ---
 
 # Definition
@@ -39,7 +39,7 @@ The Overview pane sits at the top of the diff column and renders the description
 
 - The header shows how long ago the description was updated. The chevron collapses the pane; the browser remembers the choice.
 - With no description, the pane explains `prv describe` and offers **Edit** and **Generate**.
-- prv re-reads the file on **Refresh** and when the tab regains focus, so a description written by `prv describe` while prv is open appears without a restart.
+- prv re-reads the file on Refresh (the ↻ button in the topbar) and when the tab regains focus, so a description written by `prv describe` while prv is open appears without a restart.
 - The pane is hidden in files mode (see [Diff mode](/concepts/diff-mode.md)), which shows whole files rather than a change.
 
 # Generate

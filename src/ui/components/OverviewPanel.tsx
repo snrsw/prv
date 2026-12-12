@@ -243,9 +243,8 @@ export function OverviewPanel({
           ) : (
             !running && (
               <div className="batch-empty">
-                No description yet. An agent writes one with <code>prv describe</code> (markdown on
-                stdin, saved to <code>.prv/description.md</code>). Press Edit to write one yourself,
-                or Generate to have the selected agent draft one from the current diff.
+                No description yet. Write one with Edit, draft one with Generate, or have an agent
+                pipe one into <code>prv describe</code>.
               </div>
             )
           )}

@@ -1,5 +1,12 @@
 # Update Log
 
+## 2026-12-12
+
+- **Update**: Topbar regrouped: the stats sit beside the base/compare pickers, Refresh is an icon button (↻), **Review** is now **Agent review**, and **Finish review** is the one primary button, green with a pending-count pill. Updated [Agent review](/concepts/agent-review.md), [Finish review](/concepts/finish-review.md), [Change description](/concepts/change-description.md) and [Comment states](/notation/comment-states.md).
+- **Update**: [Review findings](/notation/review-findings.md) adds the grey `stopped` lens phase: pressing Stop is a cancel, not an error.
+- **Update**: [Comment thread](/concepts/comment-thread.md) defines an empty draft: it is not counted as open, has no Resolve button, and is discarded without an Undo toast.
+- **Update**: [Diff chat](/concepts/diff-chat.md) — an empty chat offers starter questions that fill the input.
+
 ## 2026-10-18
 
 - **Update**: [Change description](/concepts/change-description.md) — Generate's default prompt and the `prv describe` templates aim at the reviewer: Aim, What changes, Behavior (before/after), Review guide, with mermaid diagrams used actively (change map, sequence, data flow, dependencies).

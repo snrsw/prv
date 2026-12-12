@@ -4,7 +4,7 @@ title: Review findings
 description: Severity and lens values on agent-review comments, and lens run phases.
 resource: https://github.com/snrsw/prv/blob/main/src/review/lenses.ts
 tags: [ui, review, agent]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-18T00:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
 ---
 
 # Severity
@@ -40,7 +40,10 @@ Each lens reports at most 8 findings per run.
 | running | `running…`       | blue   |
 | done    | `{n} finding(s)` | green  |
 | error   | `error`          | red    |
+| stopped | `stopped`        | grey   |
 
-While a review runs, the topbar shows `Stop ({done}/{total})`. `Clear agent comments ({n})` removes open findings that nobody has replied to.
+`stopped` means you pressed Stop: it is a cancel, not a failure, so the card shows no error line. The card header reads `stopped` once for the whole run.
+
+While a review runs, the topbar's **Agent review** button shows `Stop ({done}/{total})`. `Clear agent comments ({n})` removes open findings that nobody has replied to.
 
 The ID format of findings is in [Comment IDs](/notation/comment-ids.md).

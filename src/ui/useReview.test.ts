@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { ACTIVITY_CAP, initialRun, reduceReview, type ReviewRun } from "./useReview";
+import { ACTIVITY_CAP, initialRun, reduceReview, stopRun, type ReviewRun } from "./useReview";
 import type { ReviewFinding, ReviewServerFrame } from "../shared/review";
 
 const finding = {} as ReviewFinding; // the reducer only counts findings
@@ -123,5 +123,21 @@ describe("reduceReview — terminal frames", () => {
     expect(reduceReview(run, { type: "busy" })).toBe(run);
     expect(reduceReview(null, { type: "done" })).toBeNull();
     expect(reduceReview(null, { type: "progress", lens: "correctness", text: "x" })).toBeNull();
+  });
+});
+
+describe("stopRun", () => {
+  test("a user stop marks unfinished lenses stopped, not failed, and keeps finished ones", () => {
+    let run = initialRun(["correctness", "silent-failures", "test-coverage"]);
+    run = reduceReview(run, { type: "lens", lens: "correctness", state: "done" })!;
+    run = reduceReview(run, { type: "lens", lens: "silent-failures", state: "running" })!;
+    const stopped = stopRun(run);
+    expect(stopped.running).toBe(false);
+    expect(stopped.stopped).toBe(true);
+    expect(stopped.error).toBeUndefined();
+    expect(stopped.lenses.correctness?.phase).toBe("done");
+    expect(stopped.lenses["silent-failures"]).toMatchObject({ phase: "stopped" });
+    expect(stopped.lenses["silent-failures"]?.error).toBeUndefined();
+    expect(stopped.lenses["test-coverage"]?.phase).toBe("stopped");
   });
 });

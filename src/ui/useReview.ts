@@ -9,7 +9,7 @@ import type { ChatMessage } from "./useDiffChat";
  * socket lifecycle, mirroring useDiffChat.
  */
 
-export type LensPhase = "queued" | "running" | "done" | "error";
+export type LensPhase = "queued" | "running" | "done" | "error" | "stopped";
 
 export type LensState = {
   phase: LensPhase;
@@ -24,6 +24,8 @@ export type ReviewRun = {
   running: boolean;
   /** Run-level failure (bad mode, diff error, lost connection). */
   error?: string;
+  /** The user stopped the run: a cancel, not a failure, so no error is set. */
+  stopped?: boolean;
   lenses: Record<string, LensState>;
 };
 
@@ -61,6 +63,22 @@ function failUnfinished(run: ReviewRun, message: string, keepErrors: boolean): R
     }),
   );
   return { ...run, running: false, lenses };
+}
+
+/**
+ * The user stopped the run. Unfinished lenses become `stopped`, not `error`:
+ * a cancel is shown quietly, once, rather than as a failure per lens.
+ */
+export function stopRun(run: ReviewRun): ReviewRun {
+  const lenses = Object.fromEntries(
+    Object.entries(run.lenses).map(([id, lens]) => [
+      id,
+      lens.phase === "queued" || lens.phase === "running"
+        ? { ...lens, phase: "stopped" as const }
+        : lens,
+    ]),
+  );
+  return { ...run, running: false, stopped: true, lenses };
 }
 
 /** Pure frame reducer. Exported for unit tests. */
@@ -167,7 +185,7 @@ export function useReview(
     // the server aborts the run's agent subprocesses when the socket closes.
     wsRef.current = null;
     ws.close();
-    setRun((r) => (r && r.running ? reduceReview(r, { type: "error", message: "stopped" }) : r));
+    setRun((r) => (r && r.running ? stopRun(r) : r));
   }, []);
 
   useEffect(() => () => wsRef.current?.close(), []);
@@ -176,7 +194,7 @@ export function useReview(
   return {
     run,
     running: run?.running ?? false,
-    doneCount: lenses.filter((l) => l.phase === "done" || l.phase === "error").length,
+    doneCount: lenses.filter((l) => l.phase !== "queued" && l.phase !== "running").length,
     totalCount: lenses.length,
     start,
     stop,

@@ -4,7 +4,7 @@ title: Comment states
 description: Open, resolved, and pending threads, and where a thread is placed.
 resource: https://github.com/snrsw/prv/blob/main/src/shared/comments.ts
 tags: [ui, comments]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-18T00:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
 ---
 
 # Status
@@ -17,7 +17,9 @@ A thread is `open` or `resolved`. A pending thread is an open one where you wrot
 | `resolved` (green) | Closed; body hidden and thread dimmed. Reopen restores it. |
 | (none)             | Open, and the agent wrote the last message                 |
 
-`Finish review ({n})` in the topbar counts pending threads.
+The topbar's **Finish review** button is grey while no thread is pending. With pending threads it turns green and shows how many in a pill after the label.
+
+`{n} open` in the topbar, and the count beside a file in the tree, count open threads. An empty draft is not counted; the rule is in [Comment thread](/concepts/comment-thread.md).
 
 # Author
 

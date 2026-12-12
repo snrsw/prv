@@ -561,7 +561,102 @@ input:focus-visible {
   white-space: nowrap;
 }
 
+/* The comparison's numbers, beside the base/compare pickers. */
+.topbar-stats {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding-left: var(--sp-3);
+  border-left: 1px solid var(--border-muted);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+/* Separates the topbar's action groups. */
+.topbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-muted);
+}
+/* A square, label-less topbar button (Refresh); its name is in aria-label. */
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.icon-btn:hover:not(:disabled) {
+  background: var(--canvas-subtle);
+  border-color: var(--border-muted);
+  color: var(--fg-default);
+}
+.icon-btn:disabled {
+  cursor: default;
+}
+.icon-btn.is-spinning svg {
+  animation: prv-spin 0.9s linear infinite;
+}
+@keyframes prv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn.is-spinning svg {
+    animation: none;
+  }
+}
+/* Finish review: the topbar's one primary action. It is neutral until there
+   is something to send, then filled green with the count in a pill. */
+.topbar-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--canvas-default);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-default);
+}
+.topbar-primary:disabled {
+  color: var(--fg-subtle);
+  background: var(--canvas-subtle);
+  cursor: default;
+}
+.topbar-primary.has-pending,
+.topbar-primary.is-active {
+  background: var(--success-emphasis);
+  border-color: var(--button-primary-border);
+  color: var(--fg-on-emphasis);
+}
+.topbar-primary.has-pending:hover,
+.topbar-primary.is-active:hover {
+  filter: brightness(0.96);
+}
+.topbar-primary-count {
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: var(--fs-ui-sm);
+  line-height: 18px;
+  text-align: center;
+}
+
 .refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: var(--canvas-default);
   border: 1px solid var(--border-default);
   border-radius: 6px;
@@ -713,10 +808,10 @@ html.prv-col-resize * {
   .main-col {
     padding: var(--sp-2);
   }
-  .topbar-meta .meta-item.adds,
-  .topbar-meta .meta-item.dels,
-  .topbar-meta .diffstat,
-  .topbar-meta .meta-progress {
+  .topbar-stats .meta-item.adds,
+  .topbar-stats .meta-item.dels,
+  .topbar-stats .diffstat,
+  .topbar-stats .meta-progress {
     display: none;
   }
   .mode-picker-value {
@@ -1939,9 +2034,43 @@ tr.prv-expand-clickable:hover .d2h-info {
 .chat-send:hover:not(:disabled) {
   filter: brightness(0.96);
 }
+/* Disabled reads as neutral grey, not a washed-out green that still looks
+   like the primary action. The split send's caret stays usable but takes
+   the same neutral look while its main part is off, so the pair matches. */
+.chat-send:disabled,
+.prv-split-send-main:disabled + .prv-split-send-caret {
+  background: var(--canvas-subtle);
+  color: var(--fg-subtle);
+  border-color: var(--border-default);
+}
 .chat-send:disabled {
-  opacity: 0.5;
   cursor: default;
+}
+
+/* Empty chat: one lead line, then starter questions that fill the input. */
+.chat-empty-lead {
+  margin: 0 0 var(--sp-3);
+}
+.chat-empty-examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+.chat-example {
+  background: var(--canvas-default);
+  color: var(--fg-default);
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: var(--fs-ui-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.chat-example:hover {
+  background: var(--canvas-subtle);
+  border-color: var(--accent-fg);
 }
 
 /* ---- Inline line-comment threads ---- */
@@ -2236,6 +2365,30 @@ tr.prv-expand-clickable:hover .d2h-info {
   right: 0;
   z-index: 3;
 }
+/* A split column cuts long lines at its edge. Fade that edge while there is
+   more to scroll to, so a clipped line reads as clipped. A scroll-driven
+   animation does it without JS: a column that doesn't overflow has an
+   inactive timeline, so the animation (and the fade) doesn't apply; scrolled
+   to the end, the fade lifts. Browsers without scroll timelines show no fade. */
+.d2h-file-side-diff {
+  animation: prv-clip-fade linear both;
+  animation-timeline: scroll(self inline);
+}
+@keyframes prv-clip-fade {
+  from,
+  98% {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  to {
+    mask-image: none;
+  }
+}
+/* flow-root stops the card's margins collapsing through the wrapper, so the
+   wrapper's offsetHeight (which sizes the spacer rows) includes them and the
+   floating card no longer covers the line below it. */
+.prv-thread-overlay > div {
+  display: flow-root;
+}
 
 /* ---- Agent review panel ---- */
 .review-card {
@@ -2253,7 +2406,8 @@ tr.prv-expand-clickable:hover .d2h-info {
 .review-card-title {
   font-weight: 600;
 }
-.review-card-running {
+.review-card-running,
+.review-card-stopped {
   color: var(--fg-subtle);
   font-style: italic;
   font-size: var(--fs-ui-sm);
@@ -2312,7 +2466,8 @@ tr.prv-expand-clickable:hover .d2h-info {
   font-size: var(--fs-ui-sm);
   white-space: nowrap;
 }
-.review-lens-state-queued {
+.review-lens-state-queued,
+.review-lens-state-stopped {
   background: var(--canvas-subtle);
   color: var(--fg-subtle);
 }

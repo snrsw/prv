@@ -7,6 +7,7 @@ const PHASE_LABEL: Record<LensPhase, string> = {
   running: "running…",
   done: "done",
   error: "error",
+  stopped: "stopped",
 };
 
 /** Chip order: worst first, matching how a reader triages. */
@@ -46,6 +47,7 @@ export function ReviewPanel({
       <header className="review-card-header">
         <span className="review-card-title">Agent review</span>
         {run?.running && <span className="review-card-running">running…</span>}
+        {run?.stopped && <span className="review-card-stopped">stopped</span>}
         {openAgentCount > 0 && (
           <button
             type="button"

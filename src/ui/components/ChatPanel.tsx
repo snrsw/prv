@@ -10,6 +10,13 @@ import { ChatSettings } from "./ChatSettings";
 import { GearIcon } from "./icons";
 import type { FileDiff } from "../types";
 
+/** Starter questions shown in an empty chat. */
+const CHAT_EXAMPLES = [
+  "Summarize what this diff changes",
+  "Which change is the riskiest?",
+  "What tests would cover this?",
+];
+
 function assembleDiff(files: FileDiff[] | null): string {
   return (files ?? []).map((f) => f.raw).join("\n");
 }
@@ -31,6 +38,7 @@ export function ChatPanel({
   const agentLabel = AGENT_LABELS[settings.agent ?? "claude"];
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const onSend = () => {
     if (input.trim() === "" || streaming) return;
@@ -66,7 +74,25 @@ export function ChatPanel({
       <div className="chat-messages">
         {messages.length === 0 && (
           <div className="chat-empty">
-            Ask questions about the changes — answers come from your local {agentLabel}, read-only.
+            <p className="chat-empty-lead">
+              Ask about the changes. Your local {agentLabel} answers, read-only.
+            </p>
+            <div className="chat-empty-examples" aria-label="Example questions">
+              {/* Fills the input rather than sending: a question costs an agent turn. */}
+              {CHAT_EXAMPLES.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  className="chat-example"
+                  onClick={() => {
+                    setInput(q);
+                    inputRef.current?.focus();
+                  }}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         <ChatMessageList messages={messages} streaming={streaming} stalled={stalled} />
@@ -75,6 +101,7 @@ export function ChatPanel({
 
       <div className="chat-input-row">
         <textarea
+          ref={inputRef}
           className="chat-input"
           value={input}
           placeholder="Ask about the diff…"

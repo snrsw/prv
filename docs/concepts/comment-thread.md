@@ -4,7 +4,7 @@ title: Comment thread
 description: A conversation anchored to a line range of one file, open or resolved, and pending when you spoke last.
 resource: https://github.com/snrsw/prv/blob/main/src/shared/comments.ts
 tags: [comments]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-18T04:45:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
 ---
 
 # Definition
@@ -46,5 +46,6 @@ The thread input has one split send button. Its main part runs the selected acti
 - While a [Finish review](/concepts/finish-review.md) run is addressing a pending thread, Send now is disabled on that thread.
 - The settings button at the start of the send row picks the agent, model, and effort Send now uses; see [Agent settings](/concepts/agent-settings.md).
 - Resolve and Reopen change `status`.
+- **A thread with no messages yet is a draft.** Clicking a line's `+` opens one. A draft is not counted as open and has no Resolve button. Closing it with × discards it without an Undo toast, because there is nothing to lose. Agent-review threads are never drafts.
 
 The badges and labels for these states are in [Comment states](/notation/comment-states.md). Threads are saved in the [comment store](/concepts/comment-store.md).
