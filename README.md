@@ -41,14 +41,21 @@ Drag across lines in the gutter to comment on them. **Send now** gives the comme
 
 ![A comment on three lines of depForest.ts asking why tests sort last, answered by Claude Code in the thread](./assets/comment-thread.png)
 
-## Use with Claude Code
+## Use with Claude Code or Codex
+
+Install the prv plugin in your agent:
 
 ```sh
+# Claude Code
 claude plugin marketplace add snrsw/prv
 claude plugin install prv@prv
+
+# Codex
+codex plugin marketplace add snrsw/prv
+codex plugin add prv@prv
 ```
 
-This adds the `/prv` command and the `prv-review` skill. With them, the agent can read and answer your review comments from the CLI (`prv comments list`, `prv reply`, `prv resolve`) and describe its changes with `prv describe`.
+The plugin's `prv-review` skill lets the agent read and answer your review comments from the CLI (`prv comments list`, `prv reply`, `prv resolve`) and describe its changes with `prv describe`. Claude Code also gets a `/prv` command that opens the review UI.
 
 ## Docs
 
