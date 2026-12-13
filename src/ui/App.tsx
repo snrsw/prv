@@ -35,6 +35,7 @@ import type { Comment } from "../shared/comments";
 import { applyBatchResults, pendingComments } from "./batchComments";
 import { documentOrder, findingPositions, nextCommentTarget } from "./commentNav";
 import { FindingNavContext, type FindingNav } from "./findingNav";
+import { buildPathIndex, LineRefContext, type LineRef, type LineRefs } from "./lineRefs";
 import { groupCommentsByFile, NO_COMMENTS } from "./commentsByFile";
 import { isTypingTarget, shortcutFor } from "./keys";
 import { drawerWidth, useLayout } from "./layout";
@@ -414,6 +415,26 @@ export function App() {
   const peekSymbolHit = useCallback(
     (hit: SymbolHit | null) => setSymbolView((v) => v && { ...v, peek: hit }),
     [],
+  );
+
+  // A `path:line` in the Overview or an agent reply jumps to that line.
+  // The handler reads the latest state through a ref, so the context (and the
+  // links built from it) only change when the files do.
+  const revealLineRefRef = useRef<(ref: LineRef) => void>(() => {});
+  revealLineRefRef.current = (ref: LineRef) => {
+    if (!revealLine(ref.path, ref.side, ref.line)) return;
+    // An old path names a renamed file's card by its new path.
+    const card = files?.find((f) => f.path === ref.path || f.oldPath === ref.path);
+    if (card) setActivePath(card.path);
+    // The drawer covers the line it just revealed; get out of the way.
+    if (compact) applySide({ ...side, open: false });
+  };
+  const lineRefs = useMemo<LineRefs | null>(
+    () =>
+      files && files.length > 0
+        ? { index: buildPathIndex(files), reveal: (ref) => revealLineRefRef.current(ref) }
+        : null,
+    [files],
   );
 
   // Findings anchor against the diff snapshot taken when Review was pressed,
@@ -805,290 +826,296 @@ export function App() {
 
   return (
     <FindingNavContext.Provider value={findingNav}>
-      <div className={"layout" + (compact ? " is-compact" : "")}>
-        <header className="topbar">
-          <div className="topbar-title">
-            <button
-              type="button"
-              className="sidebar-toggle"
-              aria-label={sidebarOpen ? "Hide file tree" : "Show file tree"}
-              onClick={() => toggleSidebar()}
-            >
-              <SidebarIcon />
-            </button>
-            <span className="brand">prv</span>
-            {mode?.kind === "git" && <ModePicker mode={mode} onChange={setMode} />}
-            {mode?.kind === "files" && (
-              <span className="mode-chip" title={mode.paths.join("\n")}>
-                {mode.paths.join(", ")}
-              </span>
-            )}
-            {/* What is being compared sits next to the comparison, not among the actions. */}
-            {files && (
-              <span className="topbar-stats">
-                <span className="meta-item">
-                  <strong>{files.length}</strong> {mode?.kind === "files" ? "files" : "changed"}
-                </span>
-                <span className="meta-item adds">+{totals.adds}</span>
-                <span className="meta-item dels">−{totals.dels}</span>
-                <DiffStat totals={totals} />
-                <span className="meta-item meta-progress" title="Files marked Viewed">
-                  {viewedTotal}/{files.length} viewed
-                </span>
-                {openTotal > 0 && (
-                  <span className="meta-item meta-progress" title="Open comments">
-                    {openTotal} open
-                  </span>
-                )}
-              </span>
-            )}
-          </div>
-          {/* Actions in groups: view · refresh · agent · submit · help. */}
-          <div className="topbar-meta">
-            <div className="mode-kind-toggle" role="tablist" aria-label="Diff layout">
+      <LineRefContext.Provider value={lineRefs}>
+        <div className={"layout" + (compact ? " is-compact" : "")}>
+          <header className="topbar">
+            <div className="topbar-title">
               <button
                 type="button"
-                role="tab"
-                aria-selected={diffOutputFormat === "unified"}
-                className={diffOutputFormat === "unified" ? "is-active" : ""}
-                onClick={() => setDiffOutputFormat("unified")}
+                className="sidebar-toggle"
+                aria-label={sidebarOpen ? "Hide file tree" : "Show file tree"}
+                onClick={() => toggleSidebar()}
               >
-                Unified
+                <SidebarIcon />
+              </button>
+              <span className="brand">prv</span>
+              {mode?.kind === "git" && <ModePicker mode={mode} onChange={setMode} />}
+              {mode?.kind === "files" && (
+                <span className="mode-chip" title={mode.paths.join("\n")}>
+                  {mode.paths.join(", ")}
+                </span>
+              )}
+              {/* What is being compared sits next to the comparison, not among the actions. */}
+              {files && (
+                <span className="topbar-stats">
+                  <span className="meta-item">
+                    <strong>{files.length}</strong> {mode?.kind === "files" ? "files" : "changed"}
+                  </span>
+                  <span className="meta-item adds">+{totals.adds}</span>
+                  <span className="meta-item dels">−{totals.dels}</span>
+                  <DiffStat totals={totals} />
+                  <span className="meta-item meta-progress" title="Files marked Viewed">
+                    {viewedTotal}/{files.length} viewed
+                  </span>
+                  {openTotal > 0 && (
+                    <span className="meta-item meta-progress" title="Open comments">
+                      {openTotal} open
+                    </span>
+                  )}
+                </span>
+              )}
+            </div>
+            {/* Actions in groups: view · refresh · agent · submit · help. */}
+            <div className="topbar-meta">
+              <div className="mode-kind-toggle" role="tablist" aria-label="Diff layout">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={diffOutputFormat === "unified"}
+                  className={diffOutputFormat === "unified" ? "is-active" : ""}
+                  onClick={() => setDiffOutputFormat("unified")}
+                >
+                  Unified
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={diffOutputFormat === "split"}
+                  className={diffOutputFormat === "split" ? "is-active" : ""}
+                  onClick={() => setDiffOutputFormat("split")}
+                >
+                  Split
+                </button>
+              </div>
+              <button
+                type="button"
+                className={"icon-btn" + (loading ? " is-spinning" : "")}
+                disabled={loading}
+                aria-label={loading ? "Refreshing diff" : "Refresh diff"}
+                title={loading ? "Refreshing…" : "Refresh diff"}
+                onClick={refreshDiff}
+              >
+                <RefreshIcon />
+              </button>
+              <span className="topbar-divider" aria-hidden="true" />
+              <button
+                type="button"
+                className={"refresh-btn" + (reviewRunning ? " is-active" : "")}
+                title="Run the agent review lenses over this diff"
+                disabled={!reviewRunning && (!files || files.length === 0)}
+                onClick={reviewRunning ? review.stop : startReview}
+              >
+                <SparkleIcon />
+                {reviewRunning
+                  ? review.totalCount > 0
+                    ? `Stop (${review.doneCount}/${review.totalCount})`
+                    : "Stop"
+                  : "Agent review"}
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={diffOutputFormat === "split"}
-                className={diffOutputFormat === "split" ? "is-active" : ""}
-                onClick={() => setDiffOutputFormat("split")}
+                className={"refresh-btn" + (chatShowing ? " is-active" : "")}
+                aria-pressed={chatShowing}
+                title="Ask the agent about this diff"
+                onClick={toggleChat}
               >
-                Split
+                <ChatIcon />
+                Chat
+              </button>
+              <span className="topbar-divider" aria-hidden="true" />
+              {/* The one primary action: send your pending comments. */}
+              <button
+                type="button"
+                className={
+                  "topbar-primary" +
+                  (batchOpen || batchRunning ? " is-active" : "") +
+                  (pendingCount > 0 ? " has-pending" : "")
+                }
+                aria-pressed={batchOpen}
+                title="Send every pending comment to the agent in one turn"
+                /* A run in flight keeps the button live even with nothing left
+               pending, so a card closed mid-run can be reopened to stop it. */
+                disabled={!batchOpen && !batchRunning && pending.length === 0}
+                onClick={() => (batchOpen ? closeBatch() : setBatchOpen(true))}
+              >
+                Finish review
+                {pendingCount > 0 && <span className="topbar-primary-count">{pendingCount}</span>}
+              </button>
+              <button
+                type="button"
+                className="help-btn"
+                aria-label="Keyboard shortcuts"
+                title="Keyboard shortcuts (?)"
+                aria-pressed={helpOpen}
+                onClick={() => setHelpOpen((h) => !h)}
+              >
+                ?
+              </button>
+              {/* The counterpart of the file-tree toggle at the left end: opens or
+              closes the side pane on the tab last used. */}
+              <button
+                type="button"
+                className="sidebar-toggle"
+                aria-label={sideOpen ? "Hide side pane" : "Show side pane"}
+                title={sideOpen ? "Hide side pane" : "Show side pane (Overview, Chat)"}
+                aria-pressed={sideOpen}
+                onClick={() => applySide(togglePane({ open: side.open, tab: sideTab }))}
+              >
+                <SidePaneIcon open={sideOpen} />
               </button>
             </div>
-            <button
-              type="button"
-              className={"icon-btn" + (loading ? " is-spinning" : "")}
-              disabled={loading}
-              aria-label={loading ? "Refreshing diff" : "Refresh diff"}
-              title={loading ? "Refreshing…" : "Refresh diff"}
-              onClick={refreshDiff}
-            >
-              <RefreshIcon />
-            </button>
-            <span className="topbar-divider" aria-hidden="true" />
-            <button
-              type="button"
-              className={"refresh-btn" + (reviewRunning ? " is-active" : "")}
-              title="Run the agent review lenses over this diff"
-              disabled={!reviewRunning && (!files || files.length === 0)}
-              onClick={reviewRunning ? review.stop : startReview}
-            >
-              <SparkleIcon />
-              {reviewRunning
-                ? review.totalCount > 0
-                  ? `Stop (${review.doneCount}/${review.totalCount})`
-                  : "Stop"
-                : "Agent review"}
-            </button>
-            <button
-              type="button"
-              className={"refresh-btn" + (chatShowing ? " is-active" : "")}
-              aria-pressed={chatShowing}
-              title="Ask the agent about this diff"
-              onClick={toggleChat}
-            >
-              <ChatIcon />
-              Chat
-            </button>
-            <span className="topbar-divider" aria-hidden="true" />
-            {/* The one primary action: send your pending comments. */}
-            <button
-              type="button"
-              className={
-                "topbar-primary" +
-                (batchOpen || batchRunning ? " is-active" : "") +
-                (pendingCount > 0 ? " has-pending" : "")
-              }
-              aria-pressed={batchOpen}
-              title="Send every pending comment to the agent in one turn"
-              /* A run in flight keeps the button live even with nothing left
-               pending, so a card closed mid-run can be reopened to stop it. */
-              disabled={!batchOpen && !batchRunning && pending.length === 0}
-              onClick={() => (batchOpen ? closeBatch() : setBatchOpen(true))}
-            >
-              Finish review
-              {pendingCount > 0 && <span className="topbar-primary-count">{pendingCount}</span>}
-            </button>
-            <button
-              type="button"
-              className="help-btn"
-              aria-label="Keyboard shortcuts"
-              title="Keyboard shortcuts (?)"
-              aria-pressed={helpOpen}
-              onClick={() => setHelpOpen((h) => !h)}
-            >
-              ?
-            </button>
-            {/* The counterpart of the file-tree toggle at the left end: opens or
-              closes the side pane on the tab last used. */}
-            <button
-              type="button"
-              className="sidebar-toggle"
-              aria-label={sideOpen ? "Hide side pane" : "Show side pane"}
-              title={sideOpen ? "Hide side pane" : "Show side pane (Overview, Chat)"}
-              aria-pressed={sideOpen}
-              onClick={() => applySide(togglePane({ open: side.open, tab: sideTab }))}
-            >
-              <SidePaneIcon open={sideOpen} />
-            </button>
-          </div>
-        </header>
+          </header>
 
-        <div className="body">
-          {compact && sidebarOpen && (
-            <div className="drawer-scrim" aria-hidden="true" onClick={() => toggleSidebar(false)} />
-          )}
-          {sidebarOpen && (
-            <>
-              <aside
-                className={"sidebar" + (compact ? " is-drawer" : "")}
-                style={{
-                  width: compact ? drawerWidth(sidebarResize.width) : sidebarResize.width,
-                }}
-              >
-                {files === null ? (
-                  <div className="sidebar-empty">loading…</div>
-                ) : files.length === 0 ? (
-                  <div className="sidebar-empty">no changes</div>
-                ) : (
-                  <FileTree
-                    files={files}
-                    depsUrl={buildDiffUrl(loadedMode?.mode ?? null, "/api/deps")}
-                    callsUrl={buildDiffUrl(loadedMode?.mode ?? null, "/api/calls")}
-                    onSelect={onSelect}
-                    onSelectLine={selectLine}
-                    activePath={activePath}
-                    openByFile={openByFile}
-                    ui={fileUi}
-                  />
-                )}
-              </aside>
-              {!compact && <PanelResizer panel={sidebarResize} label="Resize file tree" />}
-            </>
-          )}
-
-          <main className="main-col">
-            {(review.run !== null || hasAgentComments) && (
-              <ReviewPanel
-                run={review.run}
-                openAgentCount={openAgentCount}
-                bySeverity={bySeverity}
-                clearableCount={clearableCount}
-                onClear={clearAgentComments}
-                onJump={jumpToComment}
-                onJumpToSeverity={jumpToSeverity}
+          <div className="body">
+            {compact && sidebarOpen && (
+              <div
+                className="drawer-scrim"
+                aria-hidden="true"
+                onClick={() => toggleSidebar(false)}
               />
             )}
-            {batchOpen && (
-              <BatchPanel
-                pending={batchRunning ? batchSentRef.current : pending}
-                run={batch.run}
-                instructions={batchInstructions}
-                onInstructionsChange={setBatchInstructions}
-                onSend={startBatch}
-                onStop={stopBatch}
-                onClose={closeBatch}
-                onJumpTo={focusComment}
-              />
+            {sidebarOpen && (
+              <>
+                <aside
+                  className={"sidebar" + (compact ? " is-drawer" : "")}
+                  style={{
+                    width: compact ? drawerWidth(sidebarResize.width) : sidebarResize.width,
+                  }}
+                >
+                  {files === null ? (
+                    <div className="sidebar-empty">loading…</div>
+                  ) : files.length === 0 ? (
+                    <div className="sidebar-empty">no changes</div>
+                  ) : (
+                    <FileTree
+                      files={files}
+                      depsUrl={buildDiffUrl(loadedMode?.mode ?? null, "/api/deps")}
+                      callsUrl={buildDiffUrl(loadedMode?.mode ?? null, "/api/calls")}
+                      onSelect={onSelect}
+                      onSelectLine={selectLine}
+                      activePath={activePath}
+                      openByFile={openByFile}
+                      ui={fileUi}
+                    />
+                  )}
+                </aside>
+                {!compact && <PanelResizer panel={sidebarResize} label="Resize file tree" />}
+              </>
             )}
-            {error && <div className="error">Error: {error}</div>}
-            {files === null && !error && <div className="placeholder">loading…</div>}
-            {files !== null && files.length === 0 && !error && (
-              <div className="placeholder">No changes to review.</div>
-            )}
-            {files?.map((file) => (
-              <DiffPanel
-                key={file.path}
-                file={file}
-                mode={mode}
-                anchorId={pathToAnchor(file.path)}
-                outputFormat={diffOutputFormat}
-                comments={commentsByFile.get(file.path) ?? NO_COMMENTS}
-                addComment={addComment}
-                updateComment={updateComment}
-                removeComment={removeComment}
-                onApplied={refreshDiff}
-                ui={fileUi[file.path] ?? EMPTY_UI}
-                setUi={setFileUi}
-                focusedCommentId={focusedCommentId}
-                batchRunning={batchRunning}
-              />
-            ))}
-          </main>
 
-          {sideOpen && !compact && <PanelResizer panel={chatResize} label="Resize side pane" />}
-          {compact && sideOpen && (
-            <div
-              className="drawer-scrim"
-              aria-hidden="true"
-              onClick={() => applySide({ ...side, open: false })}
-            />
-          )}
-          <SidePane
-            open={sideOpen}
-            tab={sideTab}
-            onTab={(tab) => applySide({ open: true, tab })}
-            width={chatResize.width}
-            drawer={compact}
-            overview={
-              hasOverview ? (
-                <OverviewPane
-                  description={description.description}
-                  run={description.run}
-                  saveError={description.saveError}
-                  canGenerate={files !== null && files.length > 0}
-                  onGenerate={startDescribe}
-                  onStop={description.stop}
-                  onDismissRun={description.dismissRun}
-                  onSave={description.save}
+            <main className="main-col">
+              {(review.run !== null || hasAgentComments) && (
+                <ReviewPanel
+                  run={review.run}
+                  openAgentCount={openAgentCount}
+                  bySeverity={bySeverity}
+                  clearableCount={clearableCount}
+                  onClear={clearAgentComments}
+                  onJump={jumpToComment}
+                  onJumpToSeverity={jumpToSeverity}
                 />
-              ) : null
-            }
-            chat={<ChatPanel files={files} />}
-            symbol={
-              symbolView && symbolState ? (
-                <SymbolPane
-                  view={symbolView}
-                  state={symbolState}
+              )}
+              {batchOpen && (
+                <BatchPanel
+                  pending={batchRunning ? batchSentRef.current : pending}
+                  run={batch.run}
+                  instructions={batchInstructions}
+                  onInstructionsChange={setBatchInstructions}
+                  onSend={startBatch}
+                  onStop={stopBatch}
+                  onClose={closeBatch}
+                  onJumpTo={focusComment}
+                />
+              )}
+              {error && <div className="error">Error: {error}</div>}
+              {files === null && !error && <div className="placeholder">loading…</div>}
+              {files !== null && files.length === 0 && !error && (
+                <div className="placeholder">No changes to review.</div>
+              )}
+              {files?.map((file) => (
+                <DiffPanel
+                  key={file.path}
+                  file={file}
                   mode={mode}
-                  changed={changedPaths}
-                  onOpen={openSymbolHit}
-                  onPeek={peekSymbolHit}
+                  anchorId={pathToAnchor(file.path)}
+                  outputFormat={diffOutputFormat}
+                  comments={commentsByFile.get(file.path) ?? NO_COMMENTS}
+                  addComment={addComment}
+                  updateComment={updateComment}
+                  removeComment={removeComment}
+                  onApplied={refreshDiff}
+                  ui={fileUi[file.path] ?? EMPTY_UI}
+                  setUi={setFileUi}
+                  focusedCommentId={focusedCommentId}
+                  batchRunning={batchRunning}
                 />
-              ) : null
-            }
-          />
-        </div>
+              ))}
+            </main>
 
-        {helpOpen && <ShortcutHelp onClose={() => setHelpOpen(false)} />}
-
-        {lastRemoved && (
-          <div className="undo-toast" role="status">
-            <span>Comment deleted</span>
-            <button type="button" className="undo-toast-btn" onClick={undoRemove}>
-              Undo
-            </button>
-            <button
-              type="button"
-              className="undo-toast-dismiss"
-              aria-label="Dismiss"
-              onClick={dismissRemoved}
-            >
-              ×
-            </button>
+            {sideOpen && !compact && <PanelResizer panel={chatResize} label="Resize side pane" />}
+            {compact && sideOpen && (
+              <div
+                className="drawer-scrim"
+                aria-hidden="true"
+                onClick={() => applySide({ ...side, open: false })}
+              />
+            )}
+            <SidePane
+              open={sideOpen}
+              tab={sideTab}
+              onTab={(tab) => applySide({ open: true, tab })}
+              width={chatResize.width}
+              drawer={compact}
+              overview={
+                hasOverview ? (
+                  <OverviewPane
+                    description={description.description}
+                    run={description.run}
+                    saveError={description.saveError}
+                    canGenerate={files !== null && files.length > 0}
+                    onGenerate={startDescribe}
+                    onStop={description.stop}
+                    onDismissRun={description.dismissRun}
+                    onSave={description.save}
+                  />
+                ) : null
+              }
+              chat={<ChatPanel files={files} />}
+              symbol={
+                symbolView && symbolState ? (
+                  <SymbolPane
+                    view={symbolView}
+                    state={symbolState}
+                    mode={mode}
+                    changed={changedPaths}
+                    onOpen={openSymbolHit}
+                    onPeek={peekSymbolHit}
+                  />
+                ) : null
+              }
+            />
           </div>
-        )}
-      </div>
+
+          {helpOpen && <ShortcutHelp onClose={() => setHelpOpen(false)} />}
+
+          {lastRemoved && (
+            <div className="undo-toast" role="status">
+              <span>Comment deleted</span>
+              <button type="button" className="undo-toast-btn" onClick={undoRemove}>
+                Undo
+              </button>
+              <button
+                type="button"
+                className="undo-toast-dismiss"
+                aria-label="Dismiss"
+                onClick={dismissRemoved}
+              >
+                ×
+              </button>
+            </div>
+          )}
+        </div>
+      </LineRefContext.Provider>
     </FindingNavContext.Provider>
   );
 }

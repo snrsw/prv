@@ -222,7 +222,7 @@ export function OverviewPane({
               if (figure) setZoomed(figure.innerHTML);
             }}
           >
-            <Markdown source={description.markdown} mermaid />
+            <Markdown source={description.markdown} mermaid lineRefs />
           </div>
         ) : (
           !running && (

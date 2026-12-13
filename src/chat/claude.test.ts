@@ -1,4 +1,5 @@
 import { test, expect, describe } from "bun:test";
+import { LINE_REF_RULE } from "../shared/lineRefs";
 import { buildPrompt, relativizeTarget } from "./agent";
 import { buildClaudeArgs as buildArgs, parseClaudeEvent as parseEvent } from "./claude";
 
@@ -53,6 +54,14 @@ describe("buildPrompt modes", () => {
     const ask = buildPrompt({ diff: "d", question: "why?", isFirstTurn: true, mode: "ask" });
     expect(ask).toContain("read-only");
     expect(ask).toContain("Question: why?");
+  });
+
+  test("both framings ask for code locations as path:line, before the diff", () => {
+    for (const mode of ["ask", "auto"] as const) {
+      const prompt = buildPrompt({ diff: "d", question: "q", isFirstTurn: true, mode });
+      expect(prompt).toContain(LINE_REF_RULE);
+      expect(prompt.indexOf(LINE_REF_RULE)).toBeLessThan(prompt.indexOf("<diff>"));
+    }
   });
 
   test("a resumed auto turn sends only the comment", () => {

@@ -12,6 +12,7 @@ import {
   type ChatEffort,
   DEFAULT_CHAT_AGENT,
 } from "../shared/chat";
+import { LINE_REF_RULE } from "../shared/lineRefs";
 import type { Backend, ChatEvent, TurnMode } from "./backend";
 import { claudeBackend } from "./claude";
 import { codexBackend } from "./codex";
@@ -58,6 +59,7 @@ const FRAMING: Record<ChatAskMode, { lead: string[]; label: string }> = {
  * On the first turn the diff context is included; later turns resume the
  * CLI's session so only the new message is sent. `mode: "auto"` (a comment
  * thread's "Send now") lets the agent decide whether to edit files or answer.
+ * Both ask for code locations as `path:line`, which the reply links to the diff.
  */
 export function buildPrompt({
   diff,
@@ -67,7 +69,17 @@ export function buildPrompt({
 }: BuildPromptArgs): string {
   if (!isFirstTurn) return question;
   const { lead, label } = FRAMING[mode];
-  return [...lead, "", "<diff>", diff, "</diff>", "", `${label}: ${question}`].join("\n");
+  return [
+    ...lead,
+    "",
+    LINE_REF_RULE,
+    "",
+    "<diff>",
+    diff,
+    "</diff>",
+    "",
+    `${label}: ${question}`,
+  ].join("\n");
 }
 
 /**

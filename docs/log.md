@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- **Update**: [Code navigation](/concepts/code-navigation.md) — a code location such as `src/app.ts:42` in the Overview or an agent reply links to that line of the diff; Generate and the chat prompts ask for locations in that form.
+
 - **Update**: [Change description](/concepts/change-description.md) — the default Generate prompt groups What changes by meaning (feature, fix, refactor, tests, docs) rather than by file.
 
 - **Update**: [File list views](/notation/file-list-views.md) — on a hovered chain, direct links are solid and thick, indirect ones dashed and thin; same-file call arcs nest by length.

@@ -4,7 +4,7 @@ title: Change description
 description: A PR-body-like overview of the local changes, stored in .prv/description.md and read in the side pane's Overview tab beside the diff.
 resource: https://github.com/snrsw/prv/blob/main/src/description/store.ts
 tags: [description, agent, cli]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-13T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-13T14:40:00Z }
 ---
 
 # Definition
@@ -37,7 +37,7 @@ Generate rejects rather than truncates because a cut-off description would read 
 
 The description is read in the **Overview tab of the side pane**, next to the diff, so its review guide stays beside the code while you scroll. The pane's other tabs are [Diff chat](/concepts/diff-chat.md) and, after a name is clicked, [Symbol](/concepts/code-navigation.md); all stay loaded when you switch, and the pane is resized by dragging its edge. The panel icon at the topbar's right end opens or closes the pane on the tab you last used; its arrow points in (←) while the pane is closed and out (→) while it is open.
 
-The tab renders the description as Markdown. **A ` ```mermaid ` code block renders as a diagram**; one mermaid cannot parse stays as code with the error under it. The diagram's SVG is sanitized like the rest of the Markdown, so labels are plain text. The File view renders mermaid in Markdown files the same way. **Clicking a diagram shows it full size over the page**; Esc, × or a click outside closes it.
+The tab renders the description as Markdown. **A ` ```mermaid ` code block renders as a diagram**; one mermaid cannot parse stays as code with the error under it. The diagram's SVG is sanitized like the rest of the Markdown, so labels are plain text. The File view renders mermaid in Markdown files the same way. **Clicking a diagram shows it full size over the page**; Esc, × or a click outside closes it. **A code location, such as `src/app.ts:42`, is a link to that line of the diff** (see [Code navigation](/concepts/code-navigation.md)).
 
 `o` opens or hides the Overview tab.
 
@@ -49,7 +49,7 @@ The tab renders the description as Markdown. **A ` ```mermaid ` code block rende
 
 # Generate
 
-1. Generate opens the prompt: what the agent should write. **The prompt is editable**; the default is written to cut review time and asks for Aim (why), What changes (the diff split into its logical changes — feature, fix, refactor, tests, docs — each with its purpose and files), Behavior (a before/after table), and Review guide (where to look closely, what else is affected, what to skim), with the prose under about 300 words. **It uses ` ```mermaid ` diagrams actively**: a change map in What changes, a sequence diagram for a changed interaction, and Data flow and Dependencies diagrams when those change, with new, changed, and removed nodes coloured. The browser remembers the last prompt used, and **Reset to default** restores the default. The read-only rule, the diff, and the reply format are added around it and cannot be edited. A prompt longer than 20,000 characters is ignored and the default is used.
+1. Generate opens the prompt: what the agent should write. **The prompt is editable**; the default is written to cut review time and asks for Aim (why), What changes (the diff split into its logical changes — feature, fix, refactor, tests, docs — each with its purpose and files), Behavior (a before/after table), and Review guide (where to look closely, each place led by its `path:line`, what else is affected, what to skim), with the prose under about 300 words. **It uses ` ```mermaid ` diagrams actively**: a change map in What changes, a sequence diagram for a changed interaction, and Data flow and Dependencies diagrams when those change, with new, changed, and removed nodes coloured. The browser remembers the last prompt used, and **Reset to default** restores the default. The read-only rule, the diff, the rule to write code locations as `path:line`, and the reply format are added around it and cannot be edited. A prompt longer than 20,000 characters is ignored and the default is used.
 2. Generate in the prompt sends the current comparison to the server, which computes its diff. The agent chosen in [Agent settings](/concepts/agent-settings.md) runs one read-only turn over the diff with that prompt. It may read the repository for context.
 3. The pane shows the agent's activity while it runs. **Stop cancels the run and keeps the old description.**
 4. The reply is saved to `.prv/description.md` and rendered. An empty or oversized reply, or a failed run, shows an error and saves nothing.
