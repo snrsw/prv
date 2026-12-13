@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.0.9](https://github.com/snrsw/prv/compare/v0.0.8...v0.0.9) - 2026-12-13
+
+### Other Changes
+- ✨(ui): link path:line in the Overview and agent replies to the diff by @snrsw in https://github.com/snrsw/prv/pull/115
+
 ## [v0.0.8](https://github.com/snrsw/prv/compare/v0.0.7...v0.0.8) - 2026-12-12
 
 ### Other Changes
