@@ -8,4 +8,4 @@
 - [Change description](/concepts/change-description.md) - A PR-body-like overview of the local changes, stored in .prv/description.md and read in the side pane's Overview tab beside the diff.
 - [Diff chat](/concepts/diff-chat.md) - A read-only conversation with the local coding agent about the current diff.
 - [Agent settings](/concepts/agent-settings.md) - The agent, model, and effort used for every agent run, remembered in the browser.
-- [Code navigation](/concepts/code-navigation.md) - Click a name in the code to jump to its definition and list its definitions and references in the side pane's Symbol tab.
+- [Code navigation](/concepts/code-navigation.md) - Click a name in the code to jump to its definition, or a code location in agent text to jump to that line; definitions and references list in the side pane's Symbol tab.

@@ -56,7 +56,7 @@ export function ChatMessageList({
         return (
           <div key={i} className={`chat-msg chat-msg-${m.role}`}>
             {m.role === "assistant" ? (
-              <Markdown source={m.text} className="chat-markdown" />
+              <Markdown source={m.text} className="chat-markdown" lineRefs />
             ) : (
               m.text
             )}

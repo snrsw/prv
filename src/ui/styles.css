@@ -1679,6 +1679,15 @@ html.prv-col-resize * {
 .markdown-body a:hover {
   text-decoration: underline;
 }
+/* A code location that jumps to the diff (lineRefs.ts): dotted until hovered,
+   so it reads as a link without looking like one to another page. */
+.markdown-body a.line-ref {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+.markdown-body a.line-ref:hover {
+  text-decoration-style: solid;
+}
 .markdown-body code {
   font-family: var(--ff-mono);
   font-size: 85%;

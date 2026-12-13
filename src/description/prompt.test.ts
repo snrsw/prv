@@ -4,6 +4,7 @@ import {
   MAX_DESCRIBE_INSTRUCTIONS_CHARS,
   sanitizeDescribeInstructions,
 } from "../shared/description";
+import { LINE_REF_RULE } from "../shared/lineRefs";
 import { buildDescribePrompt, diffForDescribe, extractDescription } from "./prompt";
 
 const file = (path: string, raw: string): FileDiff => ({
@@ -45,12 +46,16 @@ test("the prompt is read-only, asks for the PR-body sections, and carries the di
   expect(prompt).toContain("grouped by meaning, not by file");
   expect(prompt).toContain("<diff>\n+added line\n</diff>");
   expect(prompt).toContain("<description>");
+  // The Overview links these to the diff (src/ui/lineRefs.ts).
+  expect(prompt).toContain(LINE_REF_RULE);
+  expect(prompt).toContain("led by its `path:line`");
 });
 
 test("custom instructions replace the default sections but keep the fixed frame", () => {
   const prompt = buildDescribePrompt("+x", "  Write a haiku about the change.  ");
   expect(prompt).toContain("Write a haiku about the change.");
   expect(prompt).not.toContain("## Review guide");
+  expect(prompt).toContain(LINE_REF_RULE);
   expect(prompt).toContain("Do not modify any files");
   expect(prompt).toContain("<diff>\n+x\n</diff>");
   expect(prompt).toContain("<description>");

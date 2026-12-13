@@ -5,6 +5,7 @@
 
 import type { FileDiff } from "../diff/types";
 import { DEFAULT_DESCRIBE_INSTRUCTIONS } from "../shared/description";
+import { LINE_REF_RULE } from "../shared/lineRefs";
 
 /** Diff text past this many characters is cut; the agent can read the rest from the repo. */
 export const MAX_DESCRIBE_DIFF_CHARS = 100_000;
@@ -20,8 +21,9 @@ export function diffForDescribe(files: FileDiff[], max = MAX_DESCRIBE_DIFF_CHARS
 }
 
 /**
- * Build the Generate prompt. The read-only rule, the diff, and the reply
- * format are fixed; `instructions` (what to write — the user can edit it in
+ * Build the Generate prompt. The read-only rule, the diff, the `path:line`
+ * rule (so the Overview can link locations to the diff) and the reply format
+ * are fixed; `instructions` (what to write — the user can edit it in
  * the Overview pane) sits between them, and defaults to
  * DEFAULT_DESCRIBE_INSTRUCTIONS.
  */
@@ -39,6 +41,8 @@ export function buildDescribePrompt(
     "<diff>",
     diff,
     "</diff>",
+    "",
+    LINE_REF_RULE,
     "",
     "Reply with the description only, wrapped in <description> and </description>",
     "tags, with nothing before or after it.",
